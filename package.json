@@ -1,6 +1,20 @@
 {
   "name": "cognis",
   "version": "0.1.0",
+  "description": "A browser extension that helps you keep thinking while you use AI.",
+  "license": "MIT",
+  "private": true,
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/prajein/cognis.git"
+  },
+  "bugs": {
+    "url": "https://github.com/prajein/cognis/issues"
+  },
+  "homepage": "https://github.com/prajein/cognis#readme",
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "validate:schemas": "node scripts/validate-schemas.mjs",
     "generate:brain-maps": "npx tsx src/sidepanel/features/brain-map/utils/svg-generator.ts",
