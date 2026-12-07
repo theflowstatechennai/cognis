@@ -51,7 +51,7 @@ function makeContext(history: Record<string, number[]>): ReasoningContext {
       }
     }
 
-    const resTimestamps = history[`ghosttext.accepted:${gapType}`] ?? [];
+    const resTimestamps = history[`thinkthrough.answered:${gapType}`] ?? [];
     let resHistoricalCount = 0;
     let resHistoricalEarliest = 0;
     const resRecentTimestamps: number[] = [];
@@ -106,7 +106,7 @@ function makeContext(history: Record<string, number[]>): ReasoningContext {
   const resolutionOffsets = [-1, -4, -7, -10, -13, -16]; // 6 of 8 resolved
   const context = makeContext({
     'gap.detected:constraint': offsetsToTimestamps(gapOffsets),
-    'ghosttext.accepted:constraint': offsetsToTimestamps(resolutionOffsets),
+    'thinkthrough.answered:constraint': offsetsToTimestamps(resolutionOffsets),
   });
   const candidates = new V1GapResolutionEvaluator().execute(context);
   const c = candidates.find((x) => x.metadata.gapType === 'constraint');

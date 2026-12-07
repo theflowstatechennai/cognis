@@ -4,7 +4,9 @@
 
 Approved
 
-Version: 1.1
+Version: 1.2
+
+Amended: 2026-10-16 (ADR-025, Think-through). Changes are marked [v1.2].
 
 Scope: Entire Cognis Repository
 
@@ -52,9 +54,11 @@ Responsibilities:
 
 - Observe AI interactions
 - Detect cognitive gaps
-- Generate Ghost Text
+- Publish Think-through questions as events (rendered in the side panel; see Surface B) [v1.2]
 - Enrich prompts
 - Improve interaction quality
+
+[v1.2] Surface A never renders UI over a third-party product. Its output is events.
 
 ## Surface B
 
@@ -66,6 +70,7 @@ Responsibilities:
 - Cognitive mapping
 - Automaticity modeling
 - Longitudinal progress visualization
+- Think-through: presenting missing task dimensions as questions and recording the user's work on them [v1.2]
 
 ## Future Surface
 
@@ -141,6 +146,8 @@ Requirements:
 
 Local functionality must remain operational without network access.
 
+[v1.2] Transient user-authored text (prompts, Think-through answers) is held in memory only. It is never placed on an event, persisted, projected, logged or exported. Persistence mappers use allowlists for every event type adjacent to user text.
+
 ---
 
 ## Hardware Agnostic
@@ -171,8 +178,11 @@ Hardware never changes consumers.
 
 Latency budgets are contracts.
 
-Ghost Text:
-< 200 ms
+Think-through question selection (gap/pause event to thinkthrough.suggested published):
+< 200 ms [v1.2]
+
+Think-through panel render:
+next frame after event delivery [v1.2]
 
 Prompt Enrichment:
 < 100 ms
@@ -249,7 +259,7 @@ State Engine
 
 Gap Detection Engine
 
-Ghost Text Engine
+Think-through Engine [v1.2]
 
 Enrichment Engine
 
@@ -293,6 +303,8 @@ Consumes projections only.
 
 Never communicates directly with engines.
 
+[v1.2] Presentation MAY publish user-intent facts (for example thinkthrough.answered) on its local bus for bridging to the background. Such events carry no user-authored text. Presentation MUST NOT open IndexedDB.
+
 ---
 
 # SECTION 4 — EVENT CONTRACT LAW
@@ -309,7 +321,7 @@ Changing an event name is a breaking architectural change.
 
 Canonical Event Count:
 
-25
+Defined by the Event Registry (`src/core/event-bus/registry.ts`). Documentation must not hard-code a count. [v1.2]
 
 Any discrepancy between documentation and implementation must be resolved in favor of implementation.
 
@@ -347,7 +359,7 @@ Prompt
 
 Cognitive
 
-Ghost Text
+Think-through [v1.2]
 
 Response
 
@@ -356,6 +368,8 @@ Insight
 Hardware
 
 ---
+
+[v1.2] The ghosttext.* domain is LEGACY and frozen. Its contracts remain so stored history replays. No new producers may be added.
 
 ## Event Requirements
 
@@ -503,7 +517,7 @@ CurrentState
 
 Prompt
 
-GhostTextCompletions
+GhostTextCompletions (reserved and unused in v1.2; must not be populated with Think-through answers) [v1.2]
 
 Output:
 
@@ -637,7 +651,7 @@ Suchit
 Yogesh
 
 - gap engine
-- ghost text
+- Think-through engine (owner to be assigned) [v1.2]
 
 Riya
 

@@ -15,20 +15,22 @@ import { AutomaticityProjectionBuilder } from '../storage/projections/builders/A
 import { ResponseMetricsProjectionBuilder } from '../storage/projections/builders/ResponseMetricsProjectionBuilder';
 import { InsightProjectionBuilder } from '../storage/projections/builders/InsightProjectionBuilder';
 import { GlobalAnalyticalProfileProjectionBuilder } from '../storage/projections/builders/GlobalAnalyticalProfileProjectionBuilder';
-import { AdaptationPreferenceRepository } from '../storage/repositories/AdaptationPreferenceRepository';
+import { ThinkThroughSessionProjectionBuilder } from '../storage/projections/builders/ThinkThroughSessionProjectionBuilder';
 import { RetentionRepository } from '../storage/repositories/RetentionRepository';
 import { RetentionPolicy } from '../storage/retention/RetentionPolicy';
 import { initializeRetentionScheduler } from './retention-scheduler';
+import { ChromeLocalKeyValueStore } from '../shared/KeyValueStore';
+import { ConditionAssigner } from './thinkthrough/ConditionAssigner';
+import { BadgeController, ChromeBadgeSurface, ChromePanelPresence } from './thinkthrough/BadgeController';
 
 import {
   SessionEvents,
   PromptEvents,
   CognitiveEvents,
-  GhostTextEvents,
   ResponseEvents,
+  ThinkThroughEvents,
   InsightEvents,
   HardwareEvents,
-  AdaptationEvents,
   IdentityEvents,
   EventType
 } from '../core/event-bus/registry';
@@ -37,11 +39,10 @@ const allEvents: EventType[] = [
   ...Object.values(SessionEvents),
   ...Object.values(PromptEvents),
   ...Object.values(CognitiveEvents),
-  ...Object.values(GhostTextEvents),
   ...Object.values(ResponseEvents),
+  ...Object.values(ThinkThroughEvents),
   ...Object.values(InsightEvents),
   ...Object.values(HardwareEvents),
-  ...Object.values(AdaptationEvents),
   ...Object.values(IdentityEvents),
 ];
 
@@ -52,9 +53,9 @@ import { InsightQueryHandler } from './handlers/InsightQueryHandler';
 import { ProgressQueryHandler } from './handlers/ProgressQueryHandler';
 import { IdentityQueryHandler } from './handlers/IdentityQueryHandler';
 import { GapProfileQueryHandler } from './handlers/GapProfileQueryHandler';
+import { ThinkThroughQueryHandler } from './handlers/ThinkThroughQueryHandler';
 import { AdaptationQueryHandler } from './handlers/AdaptationQueryHandler';
 import { SessionProfileUpdater } from './adaptation/SessionProfileUpdater';
-import { GhostTextAdaptor } from './adaptation/GhostTextAdaptor';
 import { IdentityProfileWriter } from '../engines/identity/IdentityProfileWriter';
 
 /**
@@ -82,6 +83,10 @@ async function bootstrapBackground(): Promise<void> {
   );
 
   eventBridge.initialize();
+
+  // Panel presence must be registered synchronously (before any await) so a panel
+  // connecting while the worker wakes is never missed. Used by the Think-through badge.
+  const panelPresence = new ChromePanelPresence();
 
   try {
     // 1. Initialize Database with migrations
@@ -111,7 +116,8 @@ async function bootstrapBackground(): Promise<void> {
       new AutomaticityProjectionBuilder(readModelRepo),
       new ResponseMetricsProjectionBuilder(readModelRepo),
       new InsightProjectionBuilder(readModelRepo),
-      new GlobalAnalyticalProfileProjectionBuilder(readModelRepo)
+      new GlobalAnalyticalProfileProjectionBuilder(readModelRepo),
+      new ThinkThroughSessionProjectionBuilder(readModelRepo)
     ];
 
     const projectionManager = new ProjectionManager(
@@ -154,6 +160,25 @@ async function bootstrapBackground(): Promise<void> {
 
     gapProfileQueryHandler.register();
 
+    // Think-through read-model query handler (ADR-025)
+    const thinkThroughQueryHandler =
+      new ThinkThroughQueryHandler(readModelRepo);
+
+    thinkThroughQueryHandler.register();
+
+    // Think-through (ADR-025): evaluation condition assignment + toolbar badge
+    const thinkThroughSettings = new ChromeLocalKeyValueStore();
+
+    new ConditionAssigner(eventBus, thinkThroughSettings).start();
+
+    new BadgeController({
+      eventBus,
+      surface: new ChromeBadgeSurface(),
+      presence: panelPresence,
+      settings: thinkThroughSettings,
+      loadModel: async (sessionId) => (await thinkThroughQueryHandler.handle(sessionId)).model,
+    }).start();
+
     // Adaptation state query handler
     const adaptationQueryHandler =
       new AdaptationQueryHandler(profileRepo);
@@ -175,18 +200,8 @@ async function bootstrapBackground(): Promise<void> {
       readModelRepo
     );
 
-    // 8. Start Adaptation loop
-    const adaptationPrefRepo =
-      new AdaptationPreferenceRepository(db);
-
-    const ghostTextAdaptor =
-      new GhostTextAdaptor(
-        eventBus,
-        adaptationPrefRepo
-      );
-
-    ghostTextAdaptor.start();
-
+    // 8. Start profile updater. (The in-page ghost-text adaptation loop was
+    //    retired by ADR-025; the adaptation_preferences store remains, unused.)
     const sessionProfileUpdater =
       new SessionProfileUpdater(
         profileRepo,

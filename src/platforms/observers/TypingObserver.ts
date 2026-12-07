@@ -17,7 +17,7 @@ export class TypingObserver {
 
   private unsubscribeAll: (() => void)[] = [];
   
-  private readonly IDLE_THRESHOLD_MS = 1250; // Buffer 50ms over 1200ms to guarantee clearing GhostTextEngine's threshold
+  private readonly IDLE_THRESHOLD_MS = 1250; // Buffer 50ms over 1200ms to guarantee clearing the 1200ms cognitive-pause threshold
   private readonly THROTTLE_MS = 100; // Max 10 events per second
 
   constructor(

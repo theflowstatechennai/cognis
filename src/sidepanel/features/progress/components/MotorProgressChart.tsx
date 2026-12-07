@@ -17,12 +17,10 @@ import type {
 
 interface MotorProgressChartProps {
     readonly data: readonly MotorProgressPoint[];
-    readonly transition?: AutomaticityTransition;
 }
 
 export function MotorProgressChart({
     data,
-    transition,
 }: MotorProgressChartProps) {
     if (data.length === 0) {
         return (
@@ -98,17 +96,7 @@ export function MotorProgressChart({
                         dot
                     />
 
-                    {transition && (
-                        <ReferenceLine
-                            x={transition.sessionNumber}
-                            label={{
-                                value:
-                                    transition.label,
-                                position: "top",
-                            }}
-                            strokeDasharray="5 5"
-                        />
-                    )}
+
                 </LineChart>
             </ResponsiveContainer>
         </div>

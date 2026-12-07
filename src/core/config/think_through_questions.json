@@ -1,0 +1,86 @@
+{
+  "version": "1.0.0",
+  "note": "Think-through question bank (ADR-025). Deterministic, on-device, no model and no network. Questions are fixed text selected by gap type; they are never derived from what the user typed. Events carry only a questionId, so ids are immutable once released: tune wording freely, never reuse or renumber an id.",
+  "settings": {
+    "pauseThresholdMs": 1200,
+    "gapRecencyMs": 8000,
+    "maxPendingQuestions": 3,
+    "reSuggestCooldownMs": 600000,
+    "expireAfterMs": 1800000,
+    "maxQuestionLength": 160,
+    "minViewDwellMs": 1000
+  },
+  "dimensions": {
+    "intentionality": {
+      "label": "Goal",
+      "questions": [
+        { "id": "intentionality.1", "text": "What are you ultimately trying to get done with this?" },
+        { "id": "intentionality.2", "text": "If this goes well, what will be different afterwards?" },
+        { "id": "intentionality.3", "text": "What decision or action will this feed into?" },
+        { "id": "intentionality.4", "text": "What would a good answer let you do that you can't do now?" }
+      ]
+    },
+    "audience": {
+      "label": "Audience",
+      "questions": [
+        { "id": "audience.1", "text": "Who is this for, and what do they already know?" },
+        { "id": "audience.2", "text": "Who will read or use the result?" },
+        { "id": "audience.3", "text": "What does your audience care about most here?" },
+        { "id": "audience.4", "text": "How technical or formal should this be for them?" }
+      ]
+    },
+    "constraint": {
+      "label": "Constraints",
+      "questions": [
+        { "id": "constraint.1", "text": "What limits does this have to stay within (budget, length, tools, rules)?" },
+        { "id": "constraint.2", "text": "What must the result include, and what must it avoid?" },
+        { "id": "constraint.3", "text": "Which of your constraints is hardest to change?" },
+        { "id": "constraint.4", "text": "What resources do you actually have to work with?" }
+      ]
+    },
+    "stakes": {
+      "label": "Stakes",
+      "questions": [
+        { "id": "stakes.1", "text": "Why does this matter, and to whom?" },
+        { "id": "stakes.2", "text": "What happens if this goes badly?" },
+        { "id": "stakes.3", "text": "How much is riding on getting this right?" },
+        { "id": "stakes.4", "text": "What would make this worth doing carefully rather than quickly?" }
+      ]
+    },
+    "assumption": {
+      "label": "Assumptions",
+      "questions": [
+        { "id": "assumption.1", "text": "What are you taking for granted here?" },
+        { "id": "assumption.2", "text": "What would you need to be true for this to work?" },
+        { "id": "assumption.3", "text": "What do you know for sure, and what are you guessing?" },
+        { "id": "assumption.4", "text": "Which assumption, if wrong, would change your plan the most?" }
+      ]
+    },
+    "mechanism": {
+      "label": "Approach",
+      "questions": [
+        { "id": "mechanism.1", "text": "How do you expect this to work, step by step?" },
+        { "id": "mechanism.2", "text": "What is the approach you have in mind, and why that one?" },
+        { "id": "mechanism.3", "text": "Where do you expect it to get hard?" }
+      ]
+    },
+    "temporal": {
+      "label": "Timing",
+      "questions": [
+        { "id": "temporal.1", "text": "What is the timeline, and what is fixed versus flexible?" },
+        { "id": "temporal.2", "text": "What has to happen first?" },
+        { "id": "temporal.3", "text": "When do you need this, and what happens if it's late?" },
+        { "id": "temporal.4", "text": "Is this a one-off or something you'll repeat?" }
+      ]
+    },
+    "second_order": {
+      "label": "Knock-on effects",
+      "questions": [
+        { "id": "second_order.1", "text": "What else could this change downstream?" },
+        { "id": "second_order.2", "text": "What trade-off are you accepting by doing it this way?" },
+        { "id": "second_order.3", "text": "Who or what else is affected if this works?" },
+        { "id": "second_order.4", "text": "What might this make harder later?" }
+      ]
+    }
+  }
+}

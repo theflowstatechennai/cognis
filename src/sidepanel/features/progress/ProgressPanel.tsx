@@ -182,17 +182,9 @@ export function ProgressPanel({
 
                         <MotorProgressChart
                             data={motorProgress.points}
-                            transition={
-                                motorProgress.transition
-                            }
                         />
 
-                        {motorProgress.transition && (
-                            <ProgressCard
-                                title="Automaticity"
-                                value={`Transition at session ${motorProgress.transition.sessionNumber}`}
-                            />
-                        )}
+
                     </section>
                 )}
         </section>

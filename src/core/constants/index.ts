@@ -3,6 +3,7 @@ export {
   PromptEvents,
   CognitiveEvents,
   GhostTextEvents,
+  ThinkThroughEvents,
   ResponseEvents,
   InsightEvents,
   HardwareEvents,

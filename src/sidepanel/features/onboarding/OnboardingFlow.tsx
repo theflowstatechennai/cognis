@@ -63,7 +63,7 @@ export const OnboardingFlow: React.FC = () => {
         </div>
         <h1 className="onboarding-title">Welcome to Cognis</h1>
         <p className="onboarding-subtitle">
-          Calibrate your cognitive observation layer to personalize inline prompt enrichment and ghost-text interventions.
+          Calibrate your cognitive observation layer to personalize prompt enrichment and Think-through questions.
         </p>
       </div>
 

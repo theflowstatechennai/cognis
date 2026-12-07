@@ -22,7 +22,7 @@
  * class behind the same `detect()` signature (Definition of Done #10).
  *
  * Latency: bounded substring/stem/edit-distance scans over a single prompt —
- * still comfortably inside the Ghost Text (<200ms) and enrichment (<100ms)
+ * still comfortably inside the Think-through (<200ms) and enrichment (<100ms)
  * budgets (see `GapHeuristics.selftest.ts` for a timing assertion). Fuzzy and
  * stem matching only run for single-word markers that didn't already match
  * exactly, keeping the worst case bounded.

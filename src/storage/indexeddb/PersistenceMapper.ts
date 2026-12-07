@@ -1,5 +1,5 @@
 import { DomainEvent } from '../../core/event-bus/contracts';
-import { EventType, ResponseEvents, PromptEvents } from '../../core/event-bus/registry';
+import { EventType, ResponseEvents, PromptEvents, ThinkThroughEvents } from '../../core/event-bus/registry';
 
 export interface PersistenceEventV1DTO extends Omit<DomainEvent<any>, 'payload'> {
   readonly payload: Record<string, unknown>;
@@ -25,6 +25,17 @@ export class DefaultPersistenceMapper {
     [PromptEvents.TYPED]: ['textLength', 'wordCount', 'currentTextHash', 'revisionDepth'],
     [PromptEvents.SENT]: ['promptHash', 'textLength', 'wordCount', 'wasEnriched'],
     [PromptEvents.CANCELLED]: ['textLength', 'textHash'],
+    // Think-through (ADR-025): ids, enums and buckets only. Anything else is dropped.
+    [ThinkThroughEvents.SUGGESTED]: ['interventionId', 'gapType', 'questionId'],
+    [ThinkThroughEvents.VIEWED]: ['interventionId'],
+    [ThinkThroughEvents.ANSWERED]: ['interventionId', 'gapType', 'answerLengthBucket'],
+    [ThinkThroughEvents.SKIPPED]: ['interventionId', 'gapType'],
+    [ThinkThroughEvents.DISMISSED]: ['interventionId', 'gapType', 'reason'],
+    [ThinkThroughEvents.ADDED_TO_PROMPT]: ['interventionId', 'gapType', 'method', 'outcome'],
+    [ThinkThroughEvents.RATED]: ['interventionId', 'helpful'],
+    [ThinkThroughEvents.WITHHELD]: ['gapType', 'questionId', 'reason'],
+    [ThinkThroughEvents.CONDITION_ASSIGNED]: ['assigned', 'mechanism', 'stratum'],
+    [ThinkThroughEvents.CONDITION_OVERRIDDEN]: ['to'],
     [PromptEvents.ENRICHED]: ['enrichmentVersion', 'appliedLayers', 'stateLabel'],
     [ResponseEvents.STARTED]: ['promptHash', 'promptEventId', 'wasEnriched'],
     [ResponseEvents.COMPLETED]: ['responseLength', 'durationMs'],

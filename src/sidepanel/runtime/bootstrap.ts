@@ -28,6 +28,11 @@ import { ONBOARDING_SESSION_ID, OnboardingCompletedPayload } from '../../core/ev
 import { IpcSessionGateway } from './SessionGateway';
 import { IpcInsightGateway, InsightGateway } from './InsightGateway';
 import { IpcIdentityGateway } from './IdentityQueryGateway';
+import { BusThinkThroughService } from './ThinkThroughService';
+import { IpcThinkThroughGateway } from './ThinkThroughGateway';
+import { ChromeComposerGateway } from './ComposerGateway';
+import { KeyValueThinkThroughSettings } from './ThinkThroughSettings';
+import { ChromeLocalKeyValueStore } from '../../shared/KeyValueStore';
 import { SessionManager } from '../features/session/manager/SessionManager';
 import { SessionService, IdentityService } from './container';
 import type { SidepanelContainer, ConnectionStatus } from './container';
@@ -35,8 +40,8 @@ import {
   SessionEvents,
   PromptEvents,
   CognitiveEvents,
-  GhostTextEvents,
   ResponseEvents,
+  ThinkThroughEvents,
   InsightEvents,
   HardwareEvents,
   IdentityEvents,
@@ -48,8 +53,9 @@ const BRIDGED_EVENTS: EventType[] = [
   ...Object.values(SessionEvents),
   ...Object.values(PromptEvents),
   ...Object.values(CognitiveEvents),
-  ...Object.values(GhostTextEvents),
   ...Object.values(ResponseEvents),
+  // Think-through: events the panel produces are bridged out; inbound ones always arrive.
+  ...Object.values(ThinkThroughEvents),
   ...Object.values(InsightEvents),
   ...Object.values(HardwareEvents),
   ...Object.values(IdentityEvents),
@@ -177,6 +183,10 @@ export async function bootstrapSidepanelRuntime(): Promise<SidepanelContainer> {
     identityService,
     eventBus,
     insightGateway,
+    thinkThroughService: new BusThinkThroughService(eventBus),
+    thinkThroughGateway: new IpcThinkThroughGateway(),
+    composerGateway: new ChromeComposerGateway(),
+    thinkThroughSettings: new KeyValueThinkThroughSettings(new ChromeLocalKeyValueStore()),
     runtimeState: Object.freeze({
       activeSession,
       connectionStatus,

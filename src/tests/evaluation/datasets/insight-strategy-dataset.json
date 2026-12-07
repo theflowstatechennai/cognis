@@ -41,7 +41,7 @@
           -7,
           -8
         ],
-        "ghosttext.accepted:constraint": [
+        "thinkthrough.answered:constraint": [
           -1,
           -2,
           -3,
@@ -193,7 +193,7 @@
           -7,
           -9
         ],
-        "ghosttext.accepted:intentionality": [
+        "thinkthrough.answered:intentionality": [
           -1,
           -3,
           -5,

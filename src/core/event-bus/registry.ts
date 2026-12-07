@@ -59,7 +59,10 @@ export const CognitiveEvents = Object.freeze({
 } as const);
 
 // ---------------------------------------------------------------------------
-// Ghost Text Events
+// Ghost Text Events (LEGACY, frozen by ADR-025)
+//
+// The in-page ghost-text overlay was retired. These types remain so stored
+// history stays readable and replayable. No code may produce them.
 // ---------------------------------------------------------------------------
 
 export const GhostTextEvents = Object.freeze({
@@ -68,6 +71,26 @@ export const GhostTextEvents = Object.freeze({
   ACCEPTED: 'ghosttext.accepted',
   DISMISSED: 'ghosttext.dismissed',
   MEASUREMENT_COMPUTED: 'ghosttext.measurement.computed',
+} as const);
+
+// ---------------------------------------------------------------------------
+// Think-through Events (ADR-025)
+//
+// Side-panel replacement for the retired ghost-text overlay. Payloads carry ids,
+// enums and numeric buckets only, never user-authored text (ADR-019).
+// ---------------------------------------------------------------------------
+
+export const ThinkThroughEvents = Object.freeze({
+  SUGGESTED: 'thinkthrough.suggested',
+  VIEWED: 'thinkthrough.viewed',
+  ANSWERED: 'thinkthrough.answered',
+  SKIPPED: 'thinkthrough.skipped',
+  DISMISSED: 'thinkthrough.dismissed',
+  ADDED_TO_PROMPT: 'thinkthrough.added_to_prompt',
+  RATED: 'thinkthrough.rated',
+  WITHHELD: 'thinkthrough.withheld',
+  CONDITION_ASSIGNED: 'thinkthrough.condition_assigned',
+  CONDITION_OVERRIDDEN: 'thinkthrough.condition_overridden',
 } as const);
 
 // ---------------------------------------------------------------------------
@@ -140,6 +163,7 @@ export type EventType =
   | typeof EnrichmentEvents[keyof typeof EnrichmentEvents]
   | typeof CognitiveEvents[keyof typeof CognitiveEvents]
   | typeof GhostTextEvents[keyof typeof GhostTextEvents]
+  | typeof ThinkThroughEvents[keyof typeof ThinkThroughEvents]
   | typeof ResponseEvents[keyof typeof ResponseEvents]
   | typeof InsightEvents[keyof typeof InsightEvents]
   | typeof HardwareEvents[keyof typeof HardwareEvents]

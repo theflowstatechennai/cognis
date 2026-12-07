@@ -2,7 +2,8 @@ import { GapType } from '../../../core/types/gap.types';
 
 /**
  * Shared marker-naming convention for gap-related evidence, used by every
- * strategy that reasons over gap.detected / ghosttext.accepted history.
+ * strategy that reasons over gap.detected / thinkthrough.answered history
+ * (legacy ghosttext.accepted history is folded into the same resolution tracker).
  *
  * ReasoningContext.getEventHistory(marker) returns `readonly number[]`
  * (timestamps only, no payload -- confirmed against the real
@@ -32,5 +33,5 @@ export function buildGapMarker(gapType: GapType): string {
 }
 
 export function buildResolutionMarker(gapType: GapType): string {
-  return `ghosttext.accepted:${gapType}`;
+  return `thinkthrough.answered:${gapType}`;
 }

@@ -26,7 +26,7 @@ export interface GapRuleSettings {
   readonly emitThreshold: number;
   /** Maximum gap signals emitted per analysis pass. */
   readonly maxSignals: number;
-  /** Pause duration (ms) that marks a cognitive pause (ghost-text trigger). */
+  /** Pause duration (ms) that marks a cognitive pause (Think-through trigger). */
   readonly cognitivePauseMs: number;
   /**
    * Weighted-evidence score (v0.2, [0, 1]) at or above which a gap is

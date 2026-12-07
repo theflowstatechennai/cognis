@@ -17,7 +17,8 @@ const configDir = path.resolve(__dirname, '../src/core/config');
 const targets = [
   { schema: 'activation_profiles.schema.json', data: 'activation_profiles.json' },
   { schema: 'gap_rules.schema.json', data: 'gap_rules.json' },
-  { schema: 'ghosttext_stems.schema.json', data: 'ghosttext_stems.json' },
+  { schema: 'think_through_questions.schema.json', data: 'think_through_questions.json' },
+  { schema: 'composer_insertion_gates.schema.json', data: 'composer_insertion_gates.json' },
 ];
 
 function validateTarget({ schema, data }) {

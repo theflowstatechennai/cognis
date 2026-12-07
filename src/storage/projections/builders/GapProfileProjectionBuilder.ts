@@ -1,5 +1,5 @@
 import { DomainEvent, GapDetectedPayload, GhostTextDisplayedPayload, GhostTextAcceptedPayload, GhostTextDismissedPayload } from '../../../core/event-bus/contracts';
-import { CognitiveEvents, GhostTextEvents, EventType } from '../../../core/event-bus/registry';
+import { CognitiveEvents, GhostTextEvents, ThinkThroughEvents, EventType } from '../../../core/event-bus/registry';
 import { ProjectionBuilder } from '../interfaces';
 import { ReadModelRepository } from '../../repositories/ReadModelRepository';
 import { GapType } from '../../../core/types/gap.types';
@@ -14,6 +14,16 @@ export interface GapProfileReadModel {
     dismissedCount: number;
     rejectionCount: number;
     lastDetectedAt: number;
+    /**
+     * Think-through counters (ADR-025), kept SEPARATE from the legacy ghost-text counters
+     * above so history is never silently mixed. Optional: absent on legacy models.
+     */
+    thinkThrough?: {
+      suggestedCount: number;
+      answeredCount: number;
+      skippedCount: number;
+      dismissedCount: number;
+    };
   }>;
   lastUpdated: number;
 }
@@ -24,7 +34,11 @@ export class GapProfileProjectionBuilder implements ProjectionBuilder {
     CognitiveEvents.GAP_DETECTED,
     GhostTextEvents.DISPLAYED,
     GhostTextEvents.ACCEPTED,
-    GhostTextEvents.DISMISSED
+    GhostTextEvents.DISMISSED,
+    ThinkThroughEvents.SUGGESTED,
+    ThinkThroughEvents.ANSWERED,
+    ThinkThroughEvents.SKIPPED,
+    ThinkThroughEvents.DISMISSED
   ];
 
   constructor(private readonly repo: ReadModelRepository) {}
@@ -56,7 +70,32 @@ export class GapProfileProjectionBuilder implements ProjectionBuilder {
       }
     };
 
+    const ttCounters = (type: GapType) => {
+      initGapType(type);
+      const g = model!.gaps[type];
+      if (!g.thinkThrough) {
+        g.thinkThrough = { suggestedCount: 0, answeredCount: 0, skippedCount: 0, dismissedCount: 0 };
+      }
+      return g.thinkThrough;
+    };
+
     switch (event.type) {
+      case ThinkThroughEvents.SUGGESTED: {
+        ttCounters((event.payload as { gapType: GapType }).gapType).suggestedCount++;
+        break;
+      }
+      case ThinkThroughEvents.ANSWERED: {
+        ttCounters((event.payload as { gapType: GapType }).gapType).answeredCount++;
+        break;
+      }
+      case ThinkThroughEvents.SKIPPED: {
+        ttCounters((event.payload as { gapType: GapType }).gapType).skippedCount++;
+        break;
+      }
+      case ThinkThroughEvents.DISMISSED: {
+        ttCounters((event.payload as { gapType: GapType }).gapType).dismissedCount++;
+        break;
+      }
       case CognitiveEvents.GAP_DETECTED: {
         const payload = event.payload as GapDetectedPayload;
         initGapType(payload.gapType);

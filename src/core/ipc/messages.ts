@@ -20,6 +20,7 @@ import { InsightReadModel } from '../../storage/projections/builders/InsightProj
 import { GapProfileReadModel } from '../../storage/projections/builders/GapProfileProjectionBuilder';
 import { OnboardingCompletedPayload } from '../event-bus/contracts';
 import { GapType } from '../types/gap.types';
+import { ThinkThroughSessionReadModel } from '../../storage/projections/builders/ThinkThroughSessionProjectionBuilder';
 
 // ---------------------------------------------------------------------------
 // Query — QUERY_ACTIVE_SESSION
@@ -161,6 +162,21 @@ export interface QueryAdaptationStateResponse {
 }
 
 // ---------------------------------------------------------------------------
+// Query — QUERY_THINKTHROUGH_SESSION (ADR-025)
+// ---------------------------------------------------------------------------
+
+/** Pending/resolved Think-through items and the evaluation condition for a session. */
+export interface QueryThinkThroughSessionRequest {
+    readonly type: 'QUERY_THINKTHROUGH_SESSION';
+    readonly sessionId: string;
+}
+
+export interface QueryThinkThroughSessionResponse {
+    readonly model: ThinkThroughSessionReadModel | null;
+    readonly error?: string;
+}
+
+// ---------------------------------------------------------------------------
 // Discriminated union for future extensibility
 // ---------------------------------------------------------------------------
 
@@ -173,4 +189,5 @@ export type BackgroundQueryRequest =
     | QuerySessionInsightsRequest
     | QueryIdentityProfileRequest
     | QueryAdaptationStateRequest
-    | QuerySessionGapsRequest;
+    | QuerySessionGapsRequest
+    | QueryThinkThroughSessionRequest;

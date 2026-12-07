@@ -12,6 +12,11 @@ import { IdentityProjectionBuilder } from '../../storage/projections/builders/Id
 import { AutomaticityProjectionBuilder } from '../../storage/projections/builders/AutomaticityProjectionBuilder';
 import { ResponseMetricsProjectionBuilder } from '../../storage/projections/builders/ResponseMetricsProjectionBuilder';
 import { InsightProjectionBuilder } from '../../storage/projections/builders/InsightProjectionBuilder';
+import { ThinkThroughSessionProjectionBuilder, ThinkThroughSessionReadModel } from '../../storage/projections/builders/ThinkThroughSessionProjectionBuilder';
+import { BusThinkThroughService } from '../../sidepanel/runtime/ThinkThroughService';
+import { KeyValueThinkThroughSettings } from '../../sidepanel/runtime/ThinkThroughSettings';
+import { InMemoryKeyValueStore } from '../../shared/KeyValueStore';
+import type { ComposerGateway } from '../../sidepanel/runtime/ComposerGateway';
 import { InsightEngine } from '../../engines/insights/InsightEngine';
 import { ResponseIntelligenceEngine } from '../../engines/response/ResponseIntelligenceEngine';
 import { LocalSessionGateway, LocalInsightGateway } from './gateways';
@@ -19,9 +24,20 @@ import { SessionManager } from '../../sidepanel/features/session/manager/Session
 import { SessionService, IdentityService, SidepanelContainer, ConnectionStatus } from '../../sidepanel/runtime/container';
 import { MockHarness } from '../../mock/harness/MockHarness';
 import { ScenarioPlayer } from './ScenarioPlayer';
-import { GhostTextAdaptor } from '../../background/adaptation/GhostTextAdaptor';
 import { createDomainEvent } from '../../core/event-bus/createDomainEvent';
 import { OnboardingCompletedPayload, ONBOARDING_SESSION_ID } from '../../core/event-bus/contracts';
+
+/** Mock composer: Copy works in a plain page; direct insertion is never offered (no provider tab). */
+const mockComposerGateway: ComposerGateway = {
+  copy: async (text) => {
+    try { await navigator.clipboard.writeText(text); return true; } catch { return false; }
+  },
+  getInsertTarget: async () => ({
+    provider: null, label: null, enabled: false,
+    unavailableReason: 'The mock runtime has no provider tab.',
+  }),
+  insert: async () => ({ ok: false, reason: 'disabled' }),
+};
 
 /**
  * Bootstraps the Mock Runtime.
@@ -58,7 +74,8 @@ export async function bootstrapMockRuntime(): Promise<{
     new IdentityProjectionBuilder(readModelRepo),
     new AutomaticityProjectionBuilder(readModelRepo),
     new ResponseMetricsProjectionBuilder(readModelRepo),
-    new InsightProjectionBuilder(readModelRepo)
+    new InsightProjectionBuilder(readModelRepo),
+    new ThinkThroughSessionProjectionBuilder(readModelRepo)
   ];
   const projectionManager = new ProjectionManager(builders, eventBus, eventRepo, errorReporter);
   projectionManager.startLiveSubscriptions();
@@ -69,10 +86,6 @@ export async function bootstrapMockRuntime(): Promise<{
 
   const insightEngine = new InsightEngine();
   insightEngine.start(eventBus, readModelRepo);
-
-  // 4b. Start Adaptation loop
-  const ghostTextAdaptor = new GhostTextAdaptor(eventBus);
-  ghostTextAdaptor.start();
 
   // 5. Initialize Gateways (Local implementation for mock)
   const sessionGateway = new LocalSessionGateway(eventBus, readModelRepo);
@@ -139,6 +152,13 @@ export async function bootstrapMockRuntime(): Promise<{
     identityService,
     eventBus,
     insightGateway,
+    thinkThroughService: new BusThinkThroughService(eventBus),
+    thinkThroughGateway: {
+      getSessionModel: async (sessionId: string) =>
+        (await readModelRepo.get<ThinkThroughSessionReadModel>(`thinkthrough-session-v1_${sessionId}`)) ?? null,
+    },
+    composerGateway: mockComposerGateway,
+    thinkThroughSettings: new KeyValueThinkThroughSettings(new InMemoryKeyValueStore()),
     runtimeState: Object.freeze({
       activeSession,
       connectionStatus,

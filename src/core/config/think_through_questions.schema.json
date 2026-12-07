@@ -1,0 +1,65 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://hylehq.com/schemas/think_through_questions.schema.json",
+  "title": "Cognis Think-through Question Bank",
+  "description": "Versioned, on-device question bank for Think-through (ADR-025): one dimension per gap type, each with fixed questions. Question ids are immutable references recorded in events; text may be tuned but ids must never be reused.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "settings", "dimensions"],
+  "properties": {
+    "version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
+    "note": { "type": "string" },
+    "settings": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["pauseThresholdMs", "gapRecencyMs", "maxPendingQuestions", "reSuggestCooldownMs", "expireAfterMs", "maxQuestionLength", "minViewDwellMs"],
+      "properties": {
+        "pauseThresholdMs": { "type": "integer", "minimum": 0, "description": "Minimum pause (ms) that makes a question eligible. Matches the cognitive-pause window." },
+        "gapRecencyMs": { "type": "integer", "minimum": 0, "description": "How recently (ms) a gap must have been detected for a pause to surface a question." },
+        "maxPendingQuestions": { "type": "integer", "minimum": 1, "description": "Most unresolved questions shown at once. The oldest is dismissed as superseded." },
+        "reSuggestCooldownMs": { "type": "integer", "minimum": 0, "description": "After a gap's question is resolved, withheld or suggested, do not offer that gap again for this long." },
+        "expireAfterMs": { "type": "integer", "minimum": 1, "description": "A pending question expires after this long unresolved." },
+        "maxQuestionLength": { "type": "integer", "minimum": 1, "description": "Longest allowed question text (characters)." },
+        "minViewDwellMs": { "type": "integer", "minimum": 0, "description": "A card must be visible this long (panel visible) before thinkthrough.viewed fires." }
+      }
+    },
+    "dimensions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["intentionality", "audience", "constraint", "stakes", "assumption", "mechanism", "temporal", "second_order"],
+      "properties": {
+        "intentionality": { "$ref": "#/definitions/dimension" },
+        "audience": { "$ref": "#/definitions/dimension" },
+        "constraint": { "$ref": "#/definitions/dimension" },
+        "stakes": { "$ref": "#/definitions/dimension" },
+        "assumption": { "$ref": "#/definitions/dimension" },
+        "mechanism": { "$ref": "#/definitions/dimension" },
+        "temporal": { "$ref": "#/definitions/dimension" },
+        "second_order": { "$ref": "#/definitions/dimension" }
+      }
+    }
+  },
+  "definitions": {
+    "dimension": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["label", "questions"],
+      "properties": {
+        "label": { "type": "string", "minLength": 1 },
+        "questions": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "text"],
+            "properties": {
+              "id": { "type": "string", "pattern": "^[a-z_]+\\.[0-9]+$" },
+              "text": { "type": "string", "minLength": 1 }
+            }
+          }
+        }
+      }
+    }
+  }
+}

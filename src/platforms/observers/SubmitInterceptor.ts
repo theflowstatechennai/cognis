@@ -133,7 +133,6 @@ export class SubmitInterceptor {
     }
     
     const rawText = this.getInputValue(inputNode);
-    console.log('[SubmitInterceptor] getInputValue returned:', rawText);
     if (!rawText.trim()) return;
 
     e.preventDefault();

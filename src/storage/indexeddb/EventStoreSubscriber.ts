@@ -20,6 +20,7 @@ import {
   PromptEvents,
   CognitiveEvents,
   GhostTextEvents,
+  ThinkThroughEvents,
   ResponseEvents,
   InsightEvents,
   HardwareEvents,
@@ -53,6 +54,7 @@ export class EventStoreSubscriber {
       PromptEvents,
       CognitiveEvents,
       GhostTextEvents,
+      ThinkThroughEvents,
       ResponseEvents,
       InsightEvents,
       HardwareEvents

@@ -3,18 +3,21 @@ import { ExtensionEventBridge } from '../core/event-bus/ExtensionEventBridge';
 import { ConsoleErrorReporter } from '../core/error/ConsoleErrorReporter';
 import { PlatformManager } from '../platforms/manager/PlatformManager';
 import { GapDetectionEngine } from '../engines/gap/GapDetectionEngine';
-import { GhostTextEngine } from '../engines/ghosttext/GhostTextEngine';
 import { StateEngine } from '../engines/state/StateEngine';
+import { ThinkThroughEngine } from '../engines/thinkthrough/ThinkThroughEngine';
 import { ContentScriptEnricher } from './ContentScriptEnricher';
 import { EnrichmentEngine } from '../engines/enrichment/EnrichmentEngine';
+import { registerComposerInsertHandler } from './ComposerInsertHandler';
+import { ComposerWriter } from '../platforms/composer/ComposerWriter';
+import { SelectorRegistry } from '../platforms/selectors/registry';
+import { isDirectInsertionEnabled } from '../core/config/composer-insertion-gates-loader';
 import { DomainEvent } from '../core/event-bus/contracts';
 import {
   SessionEvents,
   PromptEvents,
   CognitiveEvents,
   ResponseEvents,
-  GhostTextEvents,
-  AdaptationEvents,
+  ThinkThroughEvents,
   EventType
 } from '../core/event-bus/registry';
 import { toSessionId } from '../core/types/session.types';
@@ -23,8 +26,10 @@ const eventsToBridge: EventType[] = [
   ...Object.values(PromptEvents),
   ...Object.values(ResponseEvents),
   ...Object.values(CognitiveEvents),
-  ...Object.values(GhostTextEvents),
-  ...Object.values(AdaptationEvents),
+  // Events this context produces (the engine). Panel-originated events arrive inbound and are not listed.
+  ThinkThroughEvents.SUGGESTED,
+  ThinkThroughEvents.WITHHELD,
+  ThinkThroughEvents.DISMISSED,
   SessionEvents.PAUSED,
   SessionEvents.RESUMED,
   SessionEvents.STARTED,
@@ -60,8 +65,17 @@ async function bootstrapContentScript(): Promise<void> {
   const gapEngine = new GapDetectionEngine(eventBus);
   gapEngine.start();
 
-  const ghostEngine = new GhostTextEngine(eventBus);
-  ghostEngine.start();
+  const thinkThroughEngine = new ThinkThroughEngine(eventBus);
+  thinkThroughEngine.start();
+
+  // "Add to my prompt": a transient panel->tab command, gated per provider (ADR-025).
+  registerComposerInsertHandler({
+    extensionId: chrome.runtime.id,
+    getUrl: () => window.location.href,
+    resolveConfig: (url) => SelectorRegistry.resolve(url),
+    isEnabled: isDirectInsertionEnabled,
+    writer: new ComposerWriter(),
+  });
 
   const stateEngine = new StateEngine(eventBus);
   stateEngine.start();

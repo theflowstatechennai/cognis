@@ -11,8 +11,10 @@ import { ALL_GAP_TYPES, buildGapMarker, buildResolutionMarker } from './gapEvent
  *
  * Signal: identifies which cognitive gap types are chronic for a user
  * (recurring, largely unresolved) versus improving over time, based on
- * gap.detected frequency and ghosttext.accepted resolution correlation,
- * per gap type. See gapEventMarkers.ts for the shared marker convention
+ * gap.detected frequency and thinkthrough.answered resolution correlation
+ * (legacy ghosttext.accepted history counts too), per gap type. "Resolution" means
+ * the user answered a Think-through question for that gap; it does not show that
+ * the gap was actually resolved (see `resolutionInferredNotExact`). See gapEventMarkers.ts for the shared marker convention
  * used by this strategy and V1PromptingPatternEvaluator.
  */
 

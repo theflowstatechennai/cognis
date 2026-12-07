@@ -30,6 +30,9 @@ import { useProgress } from "../progress/hooks/useProgress";
 
 import { useSidepanelRuntime } from "../../runtime/RuntimeContext";
 
+import { ThinkThroughPanel } from "../think-through/ThinkThroughPanel";
+import { useThinkThrough } from "../think-through/useThinkThrough";
+
 
 // ---------------------------------------------------------------------------
 // Static activation profile configuration
@@ -92,6 +95,12 @@ export function SurfaceB() {
 
     const { runtimeState } = useSidepanelRuntime();
 
+    // Think-through state lives here (always mounted) so questions that arrive while
+    // another tab is open are not lost.
+    const thinkThrough = useThinkThrough(
+        currentSession?.id && currentSession.id !== "pending" ? currentSession.id : undefined
+    );
+
     const isStreaming = runtimeState.isStreaming;
 
 
@@ -114,76 +123,6 @@ export function SurfaceB() {
         state: responseState,
         metrics: responseMetrics,
     } = useResponseMetrics();
-
-
-    // -----------------------------------------------------------------------
-    // M11 telemetry export
-    // -----------------------------------------------------------------------
-
-    const handleExportM11Telemetry = () => {
-        const request = indexedDB.open("cognis_v1");
-
-        request.onsuccess = (event) => {
-            const db =
-                (event.target as IDBOpenDBRequest).result;
-
-            const transaction =
-                db.transaction(
-                    ["events"],
-                    "readonly"
-                );
-
-            const objectStore =
-                transaction.objectStore("events");
-
-            const request =
-                objectStore.getAll();
-
-            request.onsuccess = () => {
-                const allEvents = request.result;
-
-                const metrics = allEvents.filter(
-                    (event) =>
-                        event.type ===
-                        "ghosttext.measurement.computed"
-                );
-
-                const blob = new Blob(
-                    [
-                        JSON.stringify(
-                            metrics,
-                            null,
-                            2
-                        ),
-                    ],
-                    {
-                        type: "application/json",
-                    }
-                );
-
-                const url =
-                    URL.createObjectURL(blob);
-
-                const anchor =
-                    document.createElement("a");
-
-                anchor.href = url;
-
-                anchor.download =
-                    `cognis_m11_telemetry_${Date.now()}.json`;
-
-                anchor.click();
-
-                URL.revokeObjectURL(url);
-            };
-        };
-
-        request.onerror = () => {
-            console.error(
-                "Failed to export telemetry:"
-            );
-        };
-    };
 
 
     // -----------------------------------------------------------------------
@@ -278,22 +217,12 @@ export function SurfaceB() {
                     session={currentSession}
                 />
 
-                {/* Development / M11 telemetry controls */}
                 <div
                     style={{
                         display: "flex",
                         gap: "0.6rem",
                     }}
                 >
-                    <button
-                        className="btn-ghost"
-                        onClick={
-                            handleExportM11Telemetry
-                        }
-                    >
-                        Export Telemetry
-                    </button>
-
                     <button
                         className="btn-ghost"
                         onClick={endSession}
@@ -319,7 +248,11 @@ export function SurfaceB() {
                 isStreaming={isStreaming}
             />
 
-            <TabNav active={activeTab} onChange={setActiveTab} />
+            <TabNav
+                active={activeTab}
+                onChange={setActiveTab}
+                thinkCount={thinkThrough.state.pendingCount}
+            />
 
             {activeTab === "task" && (
                 <div className="tab-panel">
@@ -345,6 +278,15 @@ export function SurfaceB() {
             {activeTab === "session" && (
                 <div className="tab-panel">
                     {sessionView}
+                </div>
+            )}
+
+            {activeTab === "think" && (
+                <div className="tab-panel">
+                    <ThinkThroughPanel
+                        controller={thinkThrough}
+                        hasSession={!!currentSession && currentSession.id !== "pending"}
+                    />
                 </div>
             )}
 

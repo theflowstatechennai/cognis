@@ -39,7 +39,7 @@
         },
         "cognitivePauseMs": {
           "type": "integer",
-          "description": "Pause duration (ms) that marks a cognitive (thinking) pause — the ghost-text trigger window. Shared with the Ghost Text engine.",
+          "description": "Pause duration (ms) that marks a cognitive (thinking) pause — the Think-through trigger window. Shared with the Think-through engine.",
           "minimum": 0
         },
         "addressedThreshold": {

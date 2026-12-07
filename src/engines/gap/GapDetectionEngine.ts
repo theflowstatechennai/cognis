@@ -1,7 +1,7 @@
 /**
  * GapDetectionEngine — Surface A cognitive-gap detection
  *
- * What & why: detects under-specified ("gappy") prompts so the Ghost Text and
+ * What & why: detects under-specified ("gappy") prompts so the Think-through and
  * Enrichment engines can help the user say what they mean. It owns no DOM and no
  * storage; it consumes domain events for behavioural context and publishes
  * `gap.detected` onto the EventBus (Module Boundaries: "Gap Engine consumes

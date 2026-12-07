@@ -314,7 +314,11 @@ export interface ReadingEngagementMeasuredPayload {
 }
 
 // ---------------------------------------------------------------------------
-// Ghost Text Event Payloads
+// Ghost Text Event Payloads (LEGACY, frozen by ADR-025)
+//
+// Kept so stored `ghosttext.*` history stays readable and replayable. The
+// in-page overlay that produced these events was retired; nothing may publish
+// them. Think-through replaces them with `thinkthrough.*` (added in P4).
 // ---------------------------------------------------------------------------
 
 /**
@@ -428,6 +432,93 @@ export interface GhostTextMeasurementComputedPayload {
   };
   
   readonly confidence: 'high' | 'medium' | 'low' | 'unknown';
+}
+
+// ---------------------------------------------------------------------------
+// Think-through Event Payloads (ADR-025)
+//
+// Privacy invariant (ADR-025 §6): no payload field carries user-authored text.
+// Allowed: ids, gap types, question ids (references into the bundled question
+// bank), enums, numeric buckets. A contract test enforces this allowlist.
+// ---------------------------------------------------------------------------
+
+/** Coarse answer size. Deliberately a bucket, never the text or an exact length. */
+export type ThinkThroughAnswerLengthBucket = 'short' | 'medium' | 'long';
+
+export type ThinkThroughDismissReason =
+  | 'not_relevant'
+  | 'expired'
+  | 'superseded'
+  | 'session_ended';
+
+export type ThinkThroughWithheldReason = 'assigned_off' | 'user_disabled';
+
+/** Producer: Think-through Engine (content script). */
+export interface ThinkThroughSuggestedPayload {
+  readonly interventionId: string;
+  readonly gapType: GapType;
+  /** Id of a question in the bundled bank. The text is resolved by the panel, never transported. */
+  readonly questionId: string;
+}
+
+/** Producer: side panel. Fired when the card is on screen while the panel is visible. */
+export interface ThinkThroughViewedPayload {
+  readonly interventionId: string;
+}
+
+/** Producer: side panel. The answer text is NOT included. */
+export interface ThinkThroughAnsweredPayload {
+  readonly interventionId: string;
+  readonly gapType: GapType;
+  readonly answerLengthBucket: ThinkThroughAnswerLengthBucket;
+}
+
+/** Producer: side panel. */
+export interface ThinkThroughSkippedPayload {
+  readonly interventionId: string;
+  readonly gapType: GapType;
+}
+
+/** Producer: side panel (not_relevant) or engine (expired / superseded / session_ended). */
+export interface ThinkThroughDismissedPayload {
+  readonly interventionId: string;
+  readonly gapType: GapType;
+  readonly reason: ThinkThroughDismissReason;
+}
+
+/** Producer: side panel. Records the user's deliberate Copy / Add-to-prompt click. */
+export interface ThinkThroughAddedToPromptPayload {
+  readonly interventionId: string;
+  readonly gapType: GapType;
+  readonly method: 'insert' | 'clipboard';
+  readonly outcome: 'ok' | 'failed';
+}
+
+/** Producer: side panel. Optional one-tap usefulness rating. */
+export interface ThinkThroughRatedPayload {
+  readonly interventionId: string;
+  readonly helpful: boolean;
+}
+
+/** Producer: Think-through Engine. An eligible question that was not shown. */
+export interface ThinkThroughWithheldPayload {
+  readonly gapType: GapType;
+  readonly questionId: string;
+  readonly reason: ThinkThroughWithheldReason;
+}
+
+/** Producer: background. The evaluation condition decided for a session (never changed afterwards). */
+export interface ThinkThroughConditionAssignedPayload {
+  readonly assigned: 'on' | 'off' | 'none';
+  /** Identifies the randomisation method and version, e.g. 'permuted-blocks-2/v1'. */
+  readonly mechanism: string;
+  /** Task category used for stratification, or 'none'. */
+  readonly stratum: string;
+}
+
+/** Producer: side panel. A deliberate user override. It never rewrites the assignment. */
+export interface ThinkThroughConditionOverriddenPayload {
+  readonly to: 'enabled' | 'disabled';
 }
 
 // ---------------------------------------------------------------------------
@@ -778,6 +869,18 @@ export interface CognisEventMap {
   'ghosttext.accepted': GhostTextAcceptedPayload;
   'ghosttext.dismissed': GhostTextDismissedPayload;
   'ghosttext.measurement.computed': GhostTextMeasurementComputedPayload;
+
+  // Think-through
+  'thinkthrough.suggested': ThinkThroughSuggestedPayload;
+  'thinkthrough.viewed': ThinkThroughViewedPayload;
+  'thinkthrough.answered': ThinkThroughAnsweredPayload;
+  'thinkthrough.skipped': ThinkThroughSkippedPayload;
+  'thinkthrough.dismissed': ThinkThroughDismissedPayload;
+  'thinkthrough.added_to_prompt': ThinkThroughAddedToPromptPayload;
+  'thinkthrough.rated': ThinkThroughRatedPayload;
+  'thinkthrough.withheld': ThinkThroughWithheldPayload;
+  'thinkthrough.condition_assigned': ThinkThroughConditionAssignedPayload;
+  'thinkthrough.condition_overridden': ThinkThroughConditionOverriddenPayload;
 
   // Response
   'response.started': ResponseStartedPayload;

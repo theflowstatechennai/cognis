@@ -1,0 +1,31 @@
+{
+  "exportedAt": "2026-10-16T10:53:41.544Z",
+  "label": "LEGACY in-page ghost text. Descriptive only. NOT comparable to Think-through.",
+  "totalEvents": 17,
+  "byType": {
+    "ghosttext.measurement.computed": 5,
+    "ghosttext.displayed": 4,
+    "ghosttext.dismissed": 4,
+    "ghosttext.generated": 4
+  },
+  "byTypeAndGap": {
+    "ghosttext.measurement.computed|intentionality": 5,
+    "ghosttext.displayed|intentionality": 4,
+    "ghosttext.dismissed|intentionality": 4,
+    "ghosttext.generated|intentionality": 4
+  },
+  "dismissalReasons": {
+    "intentionality|caret_moved": 2,
+    "intentionality|continued_typing": 2
+  },
+  "measurement": {
+    "byReason": { "caret_moved": 3, "continued_typing": 2 },
+    "byConfidence": { "unknown": 3, "low": 2 },
+    "byGapAndReason": { "intentionality|caret_moved": 3, "intentionality|continued_typing": 2 }
+  },
+  "firstTimestamp": 1789392298878,
+  "lastTimestamp": 1789392420953,
+  "distinctDays": 1,
+  "distinctSessions": 1,
+  "adaptationPreferences": []
+}

@@ -1,0 +1,8 @@
+{
+  "version": "1.0.0",
+  "note": "Per-provider gates for Think-through 'Add to my prompt' (ADR-025 §2.5). Direct insertion is enabled for a provider ONLY when BOTH gates are true: liveVerified (a live-browser test confirmed reliable insertion on that provider) AND termsReviewed (a policy and terms-of-use review supports the implementation). Technical feasibility and existing permissions are not evidence of compliance. Both default to false. Copy never depends on these gates. To open a gate, record where the evidence lives in the matching 'evidence' field in the same change.",
+  "providers": {
+    "chatgpt": { "liveVerified": false, "termsReviewed": false, "evidence": "" },
+    "claude": { "liveVerified": false, "termsReviewed": false, "evidence": "" }
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://hylehq.com/schemas/composer_insertion_gates.schema.json",
+  "title": "Cognis Composer Insertion Gates",
+  "description": "Per-provider gates for direct insertion into a provider's prompt composer. A provider is enabled only when liveVerified AND termsReviewed are both true. A true gate must cite its evidence.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "providers"],
+  "properties": {
+    "version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
+    "note": { "type": "string" },
+    "providers": {
+      "type": "object",
+      "additionalProperties": { "$ref": "#/definitions/gate" }
+    }
+  },
+  "definitions": {
+    "gate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["liveVerified", "termsReviewed", "evidence"],
+      "properties": {
+        "liveVerified": { "type": "boolean" },
+        "termsReviewed": { "type": "boolean" },
+        "evidence": { "type": "string", "description": "Where the live-test record and the terms review are documented. Required (non-empty) when either gate is true." }
+      },
+      "if": {
+        "anyOf": [
+          { "properties": { "liveVerified": { "const": true } }, "required": ["liveVerified"] },
+          { "properties": { "termsReviewed": { "const": true } }, "required": ["termsReviewed"] }
+        ]
+      },
+      "then": { "properties": { "evidence": { "type": "string", "minLength": 1 } } }
+    }
+  }
+}

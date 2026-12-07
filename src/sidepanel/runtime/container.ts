@@ -18,6 +18,10 @@ import { EventBusContract } from '../../core/event-bus/types';
 import { OnboardingCompletedPayload } from '../../core/event-bus/contracts';
 import { SessionReadModel } from '../../storage/projections/builders/SessionProjectionBuilder';
 import { InsightGateway } from './InsightGateway';
+import type { ThinkThroughService } from './ThinkThroughService';
+import type { ThinkThroughGateway } from './ThinkThroughGateway';
+import type { ComposerGateway } from './ComposerGateway';
+import type { ThinkThroughSettings } from './ThinkThroughSettings';
 
 // ---------------------------------------------------------------------------
 // SessionService — UI-facing façade
@@ -130,6 +134,12 @@ export interface SidepanelContainer {
    * Gateway for querying insights from the background.
    */
   readonly insightGateway: InsightGateway;
+
+  /** Think-through (ADR-025): user-intent façade, read gateway, composer (copy / insert) and settings. */
+  readonly thinkThroughService: ThinkThroughService;
+  readonly thinkThroughGateway: ThinkThroughGateway;
+  readonly composerGateway: ComposerGateway;
+  readonly thinkThroughSettings: ThinkThroughSettings;
 
   /**
    * Snapshot captured at bootstrap and updated via hooks.

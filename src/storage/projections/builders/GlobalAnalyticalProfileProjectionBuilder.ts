@@ -1,5 +1,5 @@
 import { DomainEvent } from '../../../core/event-bus/contracts';
-import { CognitiveEvents, GhostTextEvents, ResponseEvents, EventType } from '../../../core/event-bus/registry';
+import { CognitiveEvents, GhostTextEvents, ThinkThroughEvents, ResponseEvents, EventType } from '../../../core/event-bus/registry';
 import { ProjectionBuilder } from '../interfaces';
 import { ReadModelRepository } from '../../repositories/ReadModelRepository';
 import { GapType } from '../../../core/types/gap.types';
@@ -28,7 +28,8 @@ export class GlobalAnalyticalProfileProjectionBuilder implements ProjectionBuild
   public readonly consumedEvents: ReadonlyArray<EventType> = [
     ResponseEvents.ANALYSIS_COMPLETED,
     CognitiveEvents.GAP_DETECTED,
-    GhostTextEvents.ACCEPTED
+    GhostTextEvents.ACCEPTED, // LEGACY (ADR-025): kept so stored history still folds
+    ThinkThroughEvents.ANSWERED
   ];
 
   constructor(private readonly repo: ReadModelRepository) {}
@@ -57,7 +58,10 @@ export class GlobalAnalyticalProfileProjectionBuilder implements ProjectionBuild
         }
         break;
       }
-      case GhostTextEvents.ACCEPTED: {
+      // `resolution` means "the user addressed this gap": a legacy ghost-text accept, or a
+      // Think-through answer. An answer is not proof that the gap was resolved (ADR-025).
+      case GhostTextEvents.ACCEPTED:
+      case ThinkThroughEvents.ANSWERED: {
         const payload = event.payload;
         if (payload.gapType) {
           this.ensureGapType(model, payload.gapType);

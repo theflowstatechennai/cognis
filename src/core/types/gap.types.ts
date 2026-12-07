@@ -6,7 +6,7 @@
  * under-specification in a user's prompt.
  *
  * Producer: Gap Detection Engine
- * Consumer: Ghost Text Engine, Enrichment Engine, Storage Layer
+ * Consumer: Think-through Engine, Enrichment Engine, Storage Layer
  *
  * This taxonomy is extensible. New gap types must be added here
  * and documented in the event registry before use.

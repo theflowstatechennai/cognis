@@ -22,7 +22,7 @@
   },
   "content_scripts": [
     {
-      "matches": ["*://chatgpt.com/*", "*://claude.ai/*", "*://gemini.google.com/*"],
+      "matches": ["*://chatgpt.com/*", "*://claude.ai/*"],
       "js": ["src/content/content-script.ts"]
     }
   ],
