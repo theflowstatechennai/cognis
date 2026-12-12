@@ -14,7 +14,7 @@ export class RetentionRepository {
    * Deletes records older than the cutoff timestamp from the specified stores,
    * bounded by a batch size to prevent long-running transaction blocks.
    *
-   * @param storeNames Array of store names to prune (e.g., 'events', 'signal_frame')
+   * @param storeNames Array of store names to prune (e.g., 'events')
    * @param cutoff Timestamp (ms) representing the oldest allowed record.
    * @param batchSize Maximum number of total records to delete across all stores in this batch.
    * @returns A map of how many records were deleted per store in this transaction.

@@ -6,6 +6,14 @@ import { createDomainEvent } from '../../core/event-bus/createDomainEvent';
 import { toSessionId } from '../../core/types/session.types';
 
 /**
+ * Stores subject to time-based historical retention. Each must exist after the
+ * full migration chain and carry a `by-timestamp` index (RetentionRepository
+ * requires one). `signal_frame`/`state_score` were dropped by the v5 migration.
+ * Checked by `src/storage/migrations/v5.selftest.ts`.
+ */
+export const RETENTION_STORES: readonly string[] = ['events'];
+
+/**
  * RetentionPolicy
  *
  * Orchestrates the time-based retention requirements.
@@ -16,7 +24,7 @@ export class RetentionPolicy {
   private readonly batchSize = 500;
 
   // Stores subject to time-based historical retention
-  private readonly retentionStores = ['events', 'signal_frame', 'state_score'];
+  private readonly retentionStores = [...RETENTION_STORES];
 
   private isExecuting = false;
 
