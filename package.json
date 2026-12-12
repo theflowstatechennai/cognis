@@ -6,12 +6,12 @@
   "private": true,
   "repository": {
     "type": "git",
-    "url": "https://github.com/prajein/cognis.git"
+    "url": "https://github.com/theflowstatechennai/cognis.git"
   },
   "bugs": {
-    "url": "https://github.com/prajein/cognis/issues"
+    "url": "https://github.com/theflowstatechennai/cognis/issues"
   },
-  "homepage": "https://github.com/prajein/cognis#readme",
+  "homepage": "https://github.com/theflowstatechennai/cognis#readme",
   "engines": {
     "node": ">=20"
   },
@@ -23,7 +23,8 @@
     "build": "vite build",
     "test": "npm run validate:schemas && npm run build:brain-maps",
     "selftest": "npx tsx scripts/run-selftests.ts",
-    "eval:analyzers": "npx tsx docs/benchmarks/run-analyzer-eval.ts"
+    "eval:analyzers": "npx tsx docs/benchmarks/run-analyzer-eval.ts",
+    "benchmark:intelligence": "npx tsx src/tests/benchmarks/intelligence-benchmark.ts"
   },
   "devDependencies": {
     "@crxjs/vite-plugin": "^2.0.0-beta.33",

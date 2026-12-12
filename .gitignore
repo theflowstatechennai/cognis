@@ -37,3 +37,6 @@ scratch/
 
 dist-benchmark/
 scripts/prompt-reference.local.json
+
+# Benchmark output (npm run benchmark:intelligence)
+docs/benchmarks/latest-run.json

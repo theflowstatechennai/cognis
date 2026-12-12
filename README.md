@@ -53,7 +53,7 @@ Implemented in [`SubmitInterceptor`](src/platforms/observers/SubmitInterceptor.t
 Requires Node 20+ and a Chromium browser.
 
 ```bash
-git clone https://github.com/prajein/cognis.git
+git clone https://github.com/theflowstatechennai/cognis.git
 cd cognis
 npm install
 npm run build

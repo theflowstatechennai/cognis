@@ -4,7 +4,7 @@
 
 Please report security issues privately rather than opening a public issue.
 
-Use GitHub's [private vulnerability reporting](https://github.com/prajein/cognis/security/advisories/new) on this repository. Include what you found, how to reproduce it, and what an attacker could do with it.
+Use GitHub's [private vulnerability reporting](https://github.com/theflowstatechennai/cognis/security/advisories/new) on this repository. Include what you found, how to reproduce it, and what an attacker could do with it.
 
 Expect an initial response within a week. Cognis is a small early-stage project maintained part-time, so please be patient — but if something is actively dangerous to users, say so clearly in the subject and it will be prioritised.
 
