@@ -19,7 +19,7 @@ The build followed the nine-week sprint plans in `docs/sprint plans/` (15 Jun �
 - `npm run eval:analyzers` — response-analyzer regression bands (`docs/benchmarks/`).
 - `npm run benchmark:intelligence` — runs the six response analyzers against the 85 human-labelled entries in `src/tests/evaluation/datasets/response-analyzer-dataset.json` and reports MAE and issue-flag precision/recall/F1, broken down by platform, prompt category, length and `containsCode`. This measures accuracy against human labels, unlike `eval:analyzers`. It overwrites `docs/benchmarks/latest-run.json` (gitignored). Not run by CI.
 - Typecheck: `npx tsc --noEmit` (strict, `noEmit`). There is no lint script.
-- CI (`.github/workflows/ci.yml`, Node 20 and 24 matrix, `actions/*@v7`): `npm ci` → `tsc --noEmit` → `npm run test` → `npm run selftest` → `npm run build` on pushes to `main` and on PRs. No branch protection is configured on `main`.
+- CI (`.github/workflows/ci.yml`, Node 22 and 24 matrix; `engines` and `.nvmrc` require Node 22.13+, `actions/*@v7`): `npm ci` → `tsc --noEmit` → `npm run test` → `npm run selftest` → `npm run build` on pushes to `main` and on PRs. No branch protection is configured on `main`.
 - Beta release gate: automated checks pass, but the final manual Chromium run is pending. Protocol: `docs/beta-release-gate.md`. ChatGPT was verified live in Chrome during milestones M1–M6 (Aug 2026), but the code has changed since. Claude has only jsdom mock coverage (`MockClaudeDOM`), and Gemini's selectors are marked UNVERIFIED.
 
 ## Architecture

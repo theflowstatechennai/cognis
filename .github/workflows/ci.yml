@@ -11,8 +11,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # 20 = minimum in package.json "engines"; 24 = current LTS.
-        node-version: [20, 24]
+        # 22 = minimum in package.json "engines"; 24 = current LTS.
+        node-version: [22, 24]
     name: build (Node ${{ matrix.node-version }})
     steps:
       - uses: actions/checkout@v7

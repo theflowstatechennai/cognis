@@ -50,7 +50,7 @@ Implemented in [`SubmitInterceptor`](src/platforms/observers/SubmitInterceptor.t
 
 ## Install
 
-Requires Node 20+ and a Chromium browser.
+Requires Node 22.13+ and a Chromium browser.
 
 ```bash
 git clone https://github.com/theflowstatechennai/cognis.git

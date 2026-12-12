@@ -4,7 +4,7 @@ Thanks for taking a look. Cognis is early, so the most useful contributions righ
 
 ## Getting set up
 
-Requires Node 20+ and a Chromium browser.
+Requires Node 22.13+ and a Chromium browser.
 
 ```bash
 npm install
