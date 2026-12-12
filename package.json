@@ -27,7 +27,7 @@
     "benchmark:intelligence": "npx tsx src/tests/benchmarks/intelligence-benchmark.ts"
   },
   "devDependencies": {
-    "@crxjs/vite-plugin": "^2.0.0-beta.33",
+    "@crxjs/vite-plugin": "^2.7.1",
     "@types/chrome": "^0.2.0",
     "@types/jsdom": "^30.0.0",
     "@types/node": "^26.1.1",
