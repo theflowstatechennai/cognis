@@ -1,11 +1,8 @@
 import { SessionProjectionBuilder } from '../../storage/projections/builders/SessionProjectionBuilder';
 import { ReadModelRepository } from '../../storage/repositories/ReadModelRepository';
-import { CognisDatabase } from '../../storage/indexeddb/CognisDatabase';
 import { PromptEvents, SessionEvents } from '../../core/event-bus/registry';
 import { createDomainEvent } from '../../core/event-bus/createDomainEvent';
 import { toSessionId, toTimestamp, toEventId } from '../../core/types/session.types';
-import { DomainEvent } from '../../core/event-bus/contracts';
-import { migrations } from '../../storage/migrations';
 
 class Checker {
   passed = 0;

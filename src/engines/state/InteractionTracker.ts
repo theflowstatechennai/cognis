@@ -14,7 +14,6 @@ interface Sample { readonly at: number; readonly amount: number }
 export class InteractionTracker {
   private startTime = 0;
   private lastEventTime = 0;
-  private lastTypingTime = 0;
   private totalChars = 0;
   private lastWordCount = 0;
   private lastRevisionDepth = 0;
@@ -37,7 +36,6 @@ export class InteractionTracker {
   public reset(now: number, wordsAlreadyThere = 0): void {
     this.startTime = now;
     this.lastEventTime = now;
-    this.lastTypingTime = now;
     this.totalChars = 0;
     this.lastWordCount = wordsAlreadyThere;
     this.lastRevisionDepth = 0;
@@ -68,7 +66,6 @@ export class InteractionTracker {
       this.measureSpeed(now);
     }
 
-    this.lastTypingTime = now;
     this.lastEventTime = now;
   }
 

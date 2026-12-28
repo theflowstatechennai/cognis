@@ -79,7 +79,6 @@ export class SubmitInterceptor {
       }
     }, options);
 
-    console.log('[SubmitInterceptor] Attached and observing.');
     return true;
   }
 
@@ -90,7 +89,6 @@ export class SubmitInterceptor {
   public destroy(): void {
     this.disconnect();
     this.isDestroyed = true;
-    console.log('[SubmitInterceptor] Destroyed.');
   }
 
   private getInputValue(node: HTMLElement): string {

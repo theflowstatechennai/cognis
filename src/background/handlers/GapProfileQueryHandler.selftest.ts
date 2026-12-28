@@ -2,7 +2,6 @@ import { GapProfileQueryHandler } from './GapProfileQueryHandler';
 import { ReadModelRepository } from '../../storage/repositories/ReadModelRepository';
 import { CognisDatabase } from '../../storage/indexeddb/CognisDatabase';
 import { migrations } from '../../storage/migrations';
-import { GapProfileReadModel } from '../../storage/projections/builders/GapProfileProjectionBuilder';
 
 class Checker {
   passed = 0;

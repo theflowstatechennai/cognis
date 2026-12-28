@@ -54,8 +54,6 @@ export class GeminiAdapter implements PlatformAdapter {
     this.typingObserver.connect();
     this.readingObserver.connect();
     this.submitInterceptor.connect();
-
-    console.log('[GeminiAdapter] Started observing Gemini via Composition Root.');
   }
 
   public stop(): void {
@@ -75,7 +73,5 @@ export class GeminiAdapter implements PlatformAdapter {
       this.submitInterceptor.destroy();
       this.submitInterceptor = null;
     }
-
-    console.log('[GeminiAdapter] Stopped observing Gemini.');
   }
 }

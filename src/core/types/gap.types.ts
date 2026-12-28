@@ -33,3 +33,8 @@ export type GapType =
   | 'mechanism'
   | 'temporal'
   | 'second_order';
+
+/** Every gap type, in taxonomy order. */
+export const ALL_GAP_TYPES: readonly GapType[] = [
+  'intentionality', 'audience', 'constraint', 'stakes', 'assumption', 'mechanism', 'temporal', 'second_order',
+];

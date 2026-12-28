@@ -1,4 +1,3 @@
-import { GapType } from '../../core/types/gap.types';
 import { getDimensionLabel } from '../../core/config/think-through-questions-loader';
 import rawConfig from '../../core/config/enrichment_layers.json';
 import { EnrichmentEngineContract, EnrichmentInput, EnrichmentOutput } from '../../core/contracts';
@@ -31,9 +30,9 @@ export class EnrichmentEngine implements EnrichmentEngineContract {
 
   public enrich(input: EnrichmentInput): EnrichmentOutput {
     const known: Record<LayerSource, string> = {
-      identity: (input.identityProfile?.insights ?? []).map((i) => `- ${i.type}: ${i.summary}`).join('\n'),
+      identity: input.identity.map((line) => `- ${line.label}: ${line.text}`).join('\n'),
       task: input.taskName ?? '',
-      gaps: (Object.keys(input.gapProfile?.gaps ?? {}) as GapType[]).map(getDimensionLabel).join(', ').toLowerCase(),
+      gaps: input.gaps.map(getDimensionLabel).join(', ').toLowerCase(),
     };
     const applied = this.layers.filter((layer) => !layer.requires || known[layer.requires].length > 0);
     const context = applied.map((layer) =>

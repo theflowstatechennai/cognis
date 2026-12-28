@@ -90,28 +90,3 @@ const gapRulesConfig: GapRulesConfig = gapRulesJson as GapRulesConfig;
 export function getGapRulesConfig(): GapRulesConfig {
   return gapRulesConfig;
 }
-
-/** Returns the tunable settings block. */
-export function getGapRuleSettings(): GapRuleSettings {
-  return gapRulesConfig.settings;
-}
-
-/** Returns every gap rule in taxonomy order. */
-export function getGapRules(): readonly GapRule[] {
-  return gapRulesConfig.rules;
-}
-
-/** Returns the rule for a specific gap type, if defined. */
-export function getGapRule(gapType: GapType): GapRule | undefined {
-  return gapRulesConfig.rules.find((rule) => rule.gapType === gapType);
-}
-
-/** Returns the per-state additive confidence modifiers. */
-export function getStateModifiers(): StateModifiers {
-  return gapRulesConfig.stateModifiers;
-}
-
-/** Returns the revision-depth confidence modifier. */
-export function getRevisionModifier(): RevisionModifier {
-  return gapRulesConfig.revisionModifier;
-}

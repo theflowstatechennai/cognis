@@ -1,9 +1,7 @@
 import { ReadModelRepository } from '../../../storage/repositories/ReadModelRepository';
 import { ReasoningContext } from '../interfaces';
 import { SessionReadModel } from '../../../storage/projections/builders/SessionProjectionBuilder';
-import { AutomaticityReadModel } from '../../../storage/projections/builders/AutomaticityProjectionBuilder';
 import { GapProfileReadModel } from '../../../storage/projections/builders/GapProfileProjectionBuilder';
-import { IdentityReadModel } from '../../../storage/projections/builders/IdentityProjectionBuilder';
 import { ResponseMetricsReadModel } from '../../../storage/projections/builders/ResponseMetricsProjectionBuilder';
 import { GlobalAnalyticalProfileReadModel } from '../../../storage/projections/builders/GlobalAnalyticalProfileProjectionBuilder';
 import { GapType } from '../../../core/types/gap.types';
@@ -17,16 +15,12 @@ export class ReasoningContextBuilder {
     // Fetch all read models asynchronously in parallel (Performance budget: <10ms)
     const [
       sessionModel,
-      automaticityModel,
       gapModel,
-      identityModel,
       responseModel,
       globalModel
     ] = await Promise.all([
       this.readModelRepo.get<SessionReadModel>(`session-v1_${sessionId}`),
-      this.readModelRepo.get<AutomaticityReadModel>(`automaticity-v1_${sessionId}`),
       this.readModelRepo.get<GapProfileReadModel>(`gap-profile-v1_${sessionId}`),
-      this.readModelRepo.get<IdentityReadModel>(`identity-v1_${sessionId}`),
       this.readModelRepo.get<ResponseMetricsReadModel>(`response-metrics-v1_${sessionId}`),
       this.readModelRepo.get<GlobalAnalyticalProfileReadModel>(`global-analytical-profile-v1`)
     ]);
@@ -37,9 +31,7 @@ export class ReasoningContextBuilder {
       sessionId,
       now,
       sessionMetrics: sessionModel ?? this.createDefaultSessionReadModel(sessionId, now),
-      automaticityProfile: automaticityModel ?? this.createDefaultAutomaticityReadModel(sessionId, now),
       gapProfile: gapModel ?? this.createDefaultGapReadModel(sessionId, now),
-      identityProfile: identityModel ?? this.createDefaultIdentityReadModel(sessionId, now),
       responseMetrics: responseModel ?? this.createDefaultResponseMetricsReadModel(sessionId, now),
       globalAnalyticalProfile: globalModel ?? this.createDefaultGlobalAnalyticalProfile(now),
     };
@@ -76,15 +68,6 @@ export class ReasoningContextBuilder {
     };
   }
 
-  private createDefaultAutomaticityReadModel(sessionId: string, now: number): AutomaticityReadModel {
-    return {
-      projectionId: `automaticity-v1_${sessionId}`,
-      sessionId,
-      skills: {},
-      lastUpdated: now
-    };
-  }
-
   private createDefaultGapReadModel(sessionId: string, now: number): GapProfileReadModel {
     const emptyGapState = {
       detectedCount: 0,
@@ -107,15 +90,6 @@ export class ReasoningContextBuilder {
         'temporal': { ...emptyGapState },
         'second_order': { ...emptyGapState }
       },
-      lastUpdated: now
-    };
-  }
-
-  private createDefaultIdentityReadModel(sessionId: string, now: number): IdentityReadModel {
-    return {
-      projectionId: `identity-v1_${sessionId}`,
-      sessionId,
-      insights: [],
       lastUpdated: now
     };
   }

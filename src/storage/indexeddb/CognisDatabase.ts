@@ -83,7 +83,6 @@ export class CognisDatabase {
       };
 
       request.onupgradeneeded = (event) => {
-        console.log(`[CognisDatabase] Upgrading database to version ${targetVersion}...`);
         const db = request.result;
         const transaction = request.transaction;
         const oldVersion = event.oldVersion;
@@ -96,7 +95,6 @@ export class CognisDatabase {
         try {
           for (const migration of this.migrations) {
             if (migration.version > oldVersion) {
-              console.log(`[CognisDatabase] Running migration v${migration.version}...`);
               migration.upgrade(db, transaction);
             }
           }

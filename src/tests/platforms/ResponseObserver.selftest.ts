@@ -73,7 +73,7 @@ async function runTests() {
   // --- Test 1: A starts -> B submitted -> A completes -> A ---
   try {
     console.log('\nTest 1: Prompt overlap (A starts -> B submitted -> A completes)');
-    const { container, eventBus, observer, startedEvents, completedEvents } = createTestEnv();
+    const { container, eventBus, observer, startedEvents } = createTestEnv();
     
     // 1. Submit Prompt A
     eventBus.publish(PromptEvents.SENT, createDomainEvent(PromptEvents.SENT, 'session-123' as any, 'test', { promptHash: 'hash-A', textLength: 10, wordCount: 2, wasEnriched: false }, { idFactory: () => 'eventId-A' as any }));
@@ -105,7 +105,7 @@ async function runTests() {
   // --- Test 2: Sequential generations (A completes -> B starts -> B) ---
   try {
     console.log('\nTest 2: Sequential generations');
-    const { container, eventBus, observer, startedEvents, completedEvents } = createTestEnv();
+    const { container, eventBus, observer, startedEvents } = createTestEnv();
     
     // Prompt A
     eventBus.publish(PromptEvents.SENT, createDomainEvent(PromptEvents.SENT, 'session-123' as any, 'test', { promptHash: 'hash-A', textLength: 1, wordCount: 1, wasEnriched: false }, { idFactory: () => 'eventId-A' as any }));
@@ -140,7 +140,7 @@ async function runTests() {
   // --- Test 3: DOM replacement within one generation ---
   try {
     console.log('\nTest 3: DOM replacement within one generation');
-    const { container, eventBus, observer, startedEvents, completedEvents } = createTestEnv();
+    const { container, eventBus, observer, startedEvents } = createTestEnv();
     
     // Prompt A
     eventBus.publish(PromptEvents.SENT, createDomainEvent(PromptEvents.SENT, 'session-123' as any, 'test', { promptHash: 'hash-A', textLength: 1, wordCount: 1, wasEnriched: false }, { idFactory: () => 'eventId-A' as any }));
@@ -194,7 +194,7 @@ async function runTests() {
   // --- Test 4: No identifiable prompt ---
   try {
     console.log('\nTest 4: No identifiable prompt');
-    const { container, observer, startedEvents, completedEvents } = createTestEnv();
+    const { container, observer, startedEvents } = createTestEnv();
     
     // No Prompt sent
     

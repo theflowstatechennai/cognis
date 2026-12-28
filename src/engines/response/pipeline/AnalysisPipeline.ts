@@ -1,7 +1,6 @@
 import { EventBusContract } from '../../../core/event-bus/types';
 import { ResponseEvents } from '../../../core/event-bus/registry';
 import { ResponseAnalysisCompletedPayload } from '../../../core/event-bus/contracts';
-import { ResponseAnalyzer } from '../interfaces';
 import { StructureAnalyzer } from '../analyzers/StructureAnalyzer';
 import { ReasoningAnalyzer } from '../analyzers/ReasoningAnalyzer';
 import { CompletenessAnalyzer } from '../analyzers/CompletenessAnalyzer';
@@ -12,7 +11,6 @@ import { GapCompletionAnalyzer } from "../analyzers/GapCompletionAnalyzer";
 import { EventId, SessionId, Timestamp } from '../../../core/types/session.types';
 
 export class AnalysisPipeline {
-  private readonly analyzers: ResponseAnalyzer[];
   private readonly qualityAnalyzer: QualityAnalyzer;
 
   constructor(private readonly eventBus: EventBusContract) {
@@ -24,11 +22,6 @@ export class AnalysisPipeline {
     const gapCompletion = new GapCompletionAnalyzer();
     
     this.qualityAnalyzer = new QualityAnalyzer(structure, reasoning, completeness, assumption, gapCompletion);
-    
-    // We only need the quality analyzer because it internally calls the others and aggregates.
-    // However, if we wanted to run them in parallel, we could loop through them.
-    // For this design, the QualityAnalyzer acts as the aggregator.
-    this.analyzers = [this.qualityAnalyzer];
   }
 
   public execute(

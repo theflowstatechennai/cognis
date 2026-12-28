@@ -22,10 +22,3 @@ export interface InsightCandidate {
 }
 
 export type SkillPhase = 'Cognitive' | 'Associative' | 'Autonomous';
-
-export interface AutomaticityState {
-  readonly skillName: string;
-  readonly currentPhase: SkillPhase;
-  readonly stabilityScore: number;
-  readonly sessionCount: number;
-}

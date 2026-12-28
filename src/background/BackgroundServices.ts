@@ -15,8 +15,6 @@ import { RetentionPolicy } from '../storage/retention/RetentionPolicy';
 import { ProjectionManager } from '../storage/projections/ProjectionManager';
 import { SessionProjectionBuilder, SessionReadModel } from '../storage/projections/builders/SessionProjectionBuilder';
 import { GapProfileProjectionBuilder } from '../storage/projections/builders/GapProfileProjectionBuilder';
-import { IdentityProjectionBuilder } from '../storage/projections/builders/IdentityProjectionBuilder';
-import { AutomaticityProjectionBuilder } from '../storage/projections/builders/AutomaticityProjectionBuilder';
 import { ResponseMetricsProjectionBuilder } from '../storage/projections/builders/ResponseMetricsProjectionBuilder';
 import { InsightProjectionBuilder } from '../storage/projections/builders/InsightProjectionBuilder';
 import { GlobalAnalyticalProfileProjectionBuilder } from '../storage/projections/builders/GlobalAnalyticalProfileProjectionBuilder';
@@ -33,7 +31,6 @@ import { ThinkingRecordQueryHandler } from './handlers/ThinkingRecordQueryHandle
 import { IdentityQueryHandler } from './handlers/IdentityQueryHandler';
 import { GapProfileQueryHandler } from './handlers/GapProfileQueryHandler';
 import { ThinkThroughQueryHandler } from './handlers/ThinkThroughQueryHandler';
-import { AdaptationQueryHandler } from './handlers/AdaptationQueryHandler';
 
 /** A session nobody has touched for this long is over, however it was left. */
 export const STALE_SESSION_MS = 3 * 60 * 60 * 1000;
@@ -76,8 +73,6 @@ export class BackgroundServices implements BackgroundQueries {
       [
         new SessionProjectionBuilder(this.readModels),
         new GapProfileProjectionBuilder(this.readModels),
-        new IdentityProjectionBuilder(this.readModels),
-        new AutomaticityProjectionBuilder(this.readModels),
         new ResponseMetricsProjectionBuilder(this.readModels),
         new InsightProjectionBuilder(this.readModels),
         new GlobalAnalyticalProfileProjectionBuilder(this.readModels),
@@ -124,7 +119,6 @@ export class BackgroundServices implements BackgroundQueries {
     const identity = new IdentityQueryHandler(this.profiles);
     const gaps = new GapProfileQueryHandler(this.readModels);
     const thinkThrough = new ThinkThroughQueryHandler(this.readModels);
-    const adaptation = new AdaptationQueryHandler(this.profiles);
     return {
       QUERY_ACTIVE_SESSION: async () => {
         await this.endStaleSessions();
@@ -135,7 +129,6 @@ export class BackgroundServices implements BackgroundQueries {
       QUERY_IDENTITY_PROFILE: () => identity.handleQueryIdentityProfile(),
       QUERY_SESSION_GAPS: (r) => gaps.handleQuerySessionGaps(r.sessionId),
       QUERY_THINKTHROUGH_SESSION: (r) => thinkThrough.handle(r.sessionId),
-      QUERY_ADAPTATION_STATE: () => adaptation.handleQuery(),
       DATA_EXPORT: async () => ({ data: { exportedAt: this.now(), stores: await this.userData.exportAll() } }),
       DATA_CLEAR: () => this.clearEverything(),
     };

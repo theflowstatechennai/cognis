@@ -35,7 +35,6 @@ export class InsightEngine implements IInsightEngine {
     this.scheduler = new InsightScheduler(eventBus, pipeline);
     this.scheduler.start();
     
-    console.log('[InsightEngine] Started.');
   }
 
   public stop(): void {
@@ -45,6 +44,5 @@ export class InsightEngine implements IInsightEngine {
     }
     this.eventBus = null;
     
-    console.log('[InsightEngine] Stopped.');
   }
 }

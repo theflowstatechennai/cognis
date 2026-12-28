@@ -3,7 +3,7 @@ import { TaxonomyDomain, InsightCandidate } from '../../../core/types/insight.ty
 import { GapType } from '../../../core/types/gap.types';
 import { getDimensionLabel } from '../../../core/config/think-through-questions-loader';
 import { ConfidenceCalculator } from '../ConfidenceCalculator';
-import { ALL_GAP_TYPES, buildGapMarker, buildResolutionMarker } from './gapEventMarkers';
+import { ALL_GAP_TYPES } from '../../../core/types/gap.types';
 
 /**
  * V1GapResolutionEvaluator
@@ -15,8 +15,7 @@ import { ALL_GAP_TYPES, buildGapMarker, buildResolutionMarker } from './gapEvent
  * gap.detected frequency and thinkthrough.answered resolution correlation
  * (legacy ghosttext.accepted history counts too), per gap type. "Resolution" means
  * the user answered a Think-through question for that gap; it does not show that
- * the gap was actually resolved (see `resolutionInferredNotExact`). See gapEventMarkers.ts for the shared marker convention
- * used by this strategy and V1PromptingPatternEvaluator.
+ * the gap was actually resolved (see `resolutionInferredNotExact`).
  */
 
 const MS_PER_DAY = 1000 * 60 * 60 * 24;
@@ -36,13 +35,6 @@ const RESOLUTION_RATIO_CEILING = 0.5;
 
 function densityPerDay(timestamps: readonly number[], windowDays: number): number {
   return timestamps.length / windowDays;
-}
-
-/** Days spanned by a set of timestamps, ending at `end`. Never returns less than 1 (avoids div-by-zero). */
-function spanDaysEndingAt(timestamps: readonly number[], end: number): number {
-  if (timestamps.length === 0) return 1;
-  const earliest = Math.min(...timestamps);
-  return Math.max(1, (end - earliest) / MS_PER_DAY);
 }
 
 export class V1GapResolutionEvaluator implements InsightStrategy {

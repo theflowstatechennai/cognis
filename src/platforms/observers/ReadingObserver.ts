@@ -13,7 +13,6 @@ export class ReadingObserver {
   private unsubscribes: Array<() => void> = [];
 
   // DOM & Scroll State
-  private scrollTarget: EventTarget | null = null;
   private scrollHandler: EventListener | null = null;
   private rafId: number | null = null;
   private pendingScrollPos: number | null = null;
@@ -74,7 +73,6 @@ export class ReadingObserver {
       })
     );
 
-    console.log(`[ReadingObserver] Connected to session ${this.sessionId}`);
     return true;
   }
 

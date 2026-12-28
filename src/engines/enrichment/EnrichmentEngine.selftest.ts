@@ -24,23 +24,7 @@ class Checker {
 }
 
 function createInput(gaps: GapType[] = [], state: string = 'unknown'): EnrichmentInput {
-  const gapsObj: Record<string, any> = {};
-  for (const gap of gaps) {
-    gapsObj[gap] = { detectedCount: 1 };
-  }
-
-  return {
-    prompt: 'test prompt',
-    currentState: state as StateLabel,
-    ghostTextCompletions: [],
-    identityProfile: null,
-    gapProfile: {
-      projectionId: 'gap-1',
-      sessionId: 'session-1',
-      lastUpdated: 0,
-      gaps: gapsObj as any
-    }
-  };
+  return { prompt: 'test prompt', currentState: state as StateLabel, identity: [], taskName: null, gaps };
 }
 
 export async function runEnrichmentEngineTests(): Promise<{ passed: number; failed: number; failures: string[] }> {
@@ -79,20 +63,12 @@ export async function runEnrichmentEngineTests(): Promise<{ passed: number; fail
   c.ok(task.enrichedPrompt.endsWith('a $& b'), 'special characters in the prompt survive');
 
   // Test 5: Identity profile injection
-  const inputWithIdentity = createInput([]);
-  inputWithIdentity.identityProfile = {
-    projectionId: 'id-1',
-    sessionId: 'session-1',
-    lastUpdated: 0,
-    insights: [
-      { type: 'goal', summary: 'test goal', timestamp: 0 }
-    ]
-  };
+  const inputWithIdentity: EnrichmentInput = { ...createInput([]), identity: [{ label: 'goal', text: 'test goal' }] };
   result = engine.enrich(inputWithIdentity);
   c.ok(result.enrichedPrompt.includes('- goal: test goal'), 'Identity profile is injected');
 
   // Constitution §7: the order is immutable.
-  const everything = engine.enrich({ ...createInput(['audience'], 'stretch'), taskName: 'Coding', identityProfile: inputWithIdentity.identityProfile });
+  const everything = engine.enrich({ ...createInput(['audience'], 'stretch'), taskName: 'Coding', identity: inputWithIdentity.identity });
   c.ok(
     everything.appliedLayers.join() === 'identity,taskFrame,gapResolution,constraints,outputStructure',
     `layers keep the required order (got ${everything.appliedLayers.join()})`

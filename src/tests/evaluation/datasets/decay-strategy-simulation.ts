@@ -1,8 +1,6 @@
 import * as fs from 'fs';
 import * as path from 'path';
 
-const MS_PER_DAY = 1000 * 60 * 60 * 24;
-const NOW = 1_700_000_000_000;
 
 const datasetPath = path.join(__dirname, 'confidence-calibration-dataset.json');
 const dataset = JSON.parse(fs.readFileSync(datasetPath, 'utf-8'));

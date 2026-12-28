@@ -64,7 +64,6 @@ export class IdentityProfileWriter {
           };
         }
       );
-      console.log('[IdentityProfileWriter] Successfully recorded onboarding.completed.');
     } catch (error) {
       console.error('[IdentityProfileWriter] Failed to update profile:', error);
     }

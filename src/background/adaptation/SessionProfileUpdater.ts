@@ -5,8 +5,8 @@ import { ProfileRepository } from '../../storage/repositories/ProfileRepository'
 import { UserProfileRecord, GapLongitudinalState } from '../../core/types/profile.types';
 import { GapType } from '../../core/types/gap.types';
 import { EventBusContract, ErrorReporter } from '../../core/event-bus/types';
-import { SessionEvents, EventType } from '../../core/event-bus/registry';
-import { DomainEvent, SessionEndedPayload } from '../../core/event-bus/contracts';
+import { SessionEvents } from '../../core/event-bus/registry';
+import { DomainEvent } from '../../core/event-bus/contracts';
 
 /**
  * SessionProfileUpdater

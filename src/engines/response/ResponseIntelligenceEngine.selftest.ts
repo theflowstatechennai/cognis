@@ -1,7 +1,7 @@
 import { ResponseIntelligenceEngine } from './ResponseIntelligenceEngine';
 import { EventBus } from '../../core/event-bus/EventBus';
 import { ConsoleErrorReporter } from '../../core/error/ConsoleErrorReporter';
-import { ResponseEvents, PromptEvents } from '../../core/event-bus/registry';
+import { ResponseEvents } from '../../core/event-bus/registry';
 import { createDomainEvent } from '../../core/event-bus/createDomainEvent';
 import { toSessionId, toTimestamp, toEventId } from '../../core/types/session.types';
 import { DomainEvent, ResponseAnalysisCompletedPayload } from '../../core/event-bus/contracts';

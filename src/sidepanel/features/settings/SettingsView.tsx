@@ -124,7 +124,7 @@ function YourData() {
   return (
     <section>
       <h2>Your data</h2>
-      <p>Everything stays on this device. Cognis keeps counts, times and which questions came up. It never keeps your prompts, the answers you get, or what you write in Think.</p>
+      <p>Everything stays on this device. Cognis keeps counts, times and which questions came up. It never keeps your prompts, the answers you get, or what you write in Think. Raw activity is deleted after 90 days.</p>
       {confirming ? (
         <div className="confirm" role="alertdialog" aria-label="Delete everything?">
           <p>Delete your whole record and what you told Cognis about yourself? This cannot be undone.</p>

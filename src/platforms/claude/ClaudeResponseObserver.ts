@@ -57,10 +57,8 @@ export class ClaudeResponseObserver {
         this.activePromptEventId = event.id;
         this.activePromptHash = event.payload.promptHash || 'unattributed_hash';
         this.activePromptWasEnriched = !!event.payload.wasEnriched;
-        console.log('[ClaudeResponseObserver] Correlated next generation to prompt:', this.activePromptEventId);
     });
 
-    console.log('[ClaudeResponseObserver] Attached and observing.');
     return true;
   }
 
@@ -83,7 +81,6 @@ export class ClaudeResponseObserver {
     this.disconnect();
     this.activeContainer = null;
     this.isDestroyed = true;
-    console.log('[ClaudeResponseObserver] Destroyed.');
   }
 
   private processDOM(): void {

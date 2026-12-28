@@ -155,19 +155,6 @@ export interface QuerySessionGapsResponse {
 }
 
 // ---------------------------------------------------------------------------
-// Query — QUERY_ADAPTATION_STATE
-// ---------------------------------------------------------------------------
-
-export interface QueryAdaptationStateRequest {
-    readonly type: 'QUERY_ADAPTATION_STATE';
-}
-
-export interface QueryAdaptationStateResponse {
-    readonly suppressedGaps: GapType[];
-    readonly error?: string;
-}
-
-// ---------------------------------------------------------------------------
 // Query — QUERY_THINKTHROUGH_SESSION (ADR-025)
 // ---------------------------------------------------------------------------
 
@@ -196,7 +183,6 @@ export type BackgroundQueryRequest =
     | DataClearRequest
     | QuerySessionInsightsRequest
     | QueryIdentityProfileRequest
-    | QueryAdaptationStateRequest
     | QuerySessionGapsRequest
     | QueryThinkThroughSessionRequest;
 
@@ -206,7 +192,6 @@ export interface BackgroundQueryMap {
     QUERY_THINKING_RECORD: [QueryThinkingRecordRequest, QueryThinkingRecordResponse];
     QUERY_SESSION_INSIGHTS: [QuerySessionInsightsRequest, QuerySessionInsightsResponse];
     QUERY_IDENTITY_PROFILE: [QueryIdentityProfileRequest, QueryIdentityProfileResponse];
-    QUERY_ADAPTATION_STATE: [QueryAdaptationStateRequest, QueryAdaptationStateResponse];
     QUERY_SESSION_GAPS: [QuerySessionGapsRequest, QuerySessionGapsResponse];
     QUERY_THINKTHROUGH_SESSION: [QueryThinkThroughSessionRequest, QueryThinkThroughSessionResponse];
     DATA_EXPORT: [DataExportRequest, DataExportResponse];

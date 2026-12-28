@@ -3,7 +3,6 @@ import {
   SessionEvents, 
   ResponseEvents, 
   PromptEvents,
-  CognitiveEvents,
   EventType
 } from '../../core/event-bus/registry';
 import { DomainEvent } from '../../core/event-bus/contracts';
@@ -35,7 +34,6 @@ export class EventTraceValidator {
       );
     });
     
-    console.log('[EventTraceValidator] Attached to EventBus (Development Mode).');
   }
 
   public stop(): void {

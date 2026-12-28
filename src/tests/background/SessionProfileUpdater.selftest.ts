@@ -1,8 +1,4 @@
 import { SessionProfileUpdater } from '../../background/adaptation/SessionProfileUpdater';
-import { ProfileRepository } from '../../storage/repositories/ProfileRepository';
-import { ReadModelRepository } from '../../storage/repositories/ReadModelRepository';
-import { CognisDatabase } from '../../storage/indexeddb/CognisDatabase';
-import { migrations } from '../../storage/migrations';
 import { EventBus } from '../../core/event-bus/EventBus';
 import { ConsoleErrorReporter } from '../../core/error/ConsoleErrorReporter';
 import { createDomainEvent } from '../../core/event-bus/createDomainEvent';

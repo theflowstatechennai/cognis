@@ -46,8 +46,6 @@ export class ClaudeAdapter implements PlatformAdapter {
     this.typingObserver.connect();
     this.readingObserver.connect();
     this.submitInterceptor.connect();
-    
-    console.log('[ClaudeAdapter] Started observing Claude via Composition Root.');
   }
 
   public stop(): void {
@@ -67,7 +65,5 @@ export class ClaudeAdapter implements PlatformAdapter {
       this.submitInterceptor.destroy();
       this.submitInterceptor = null;
     }
-    
-    console.log('[ClaudeAdapter] Stopped observing Claude.');
   }
 }

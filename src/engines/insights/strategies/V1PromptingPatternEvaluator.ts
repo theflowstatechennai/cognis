@@ -1,7 +1,7 @@
 import { InsightStrategy, ReasoningContext } from '../interfaces';
 import { TaxonomyDomain, InsightCandidate } from '../../../core/types/insight.types';
 import { ConfidenceCalculator } from '../ConfidenceCalculator';
-import { ALL_GAP_TYPES, buildGapMarker } from './gapEventMarkers';
+import { ALL_GAP_TYPES } from '../../../core/types/gap.types';
 
 /**
  * V1PromptingPatternEvaluator
@@ -16,11 +16,7 @@ import { ALL_GAP_TYPES, buildGapMarker } from './gapEventMarkers';
  * reports a single holistic trend across the user's prompting behavior as
  * a whole.
  *
- * EVIDENCE ACCESS NOTE: same constraint as V1GapResolutionEvaluator --
- * ReasoningContext.getEventHistory(marker) returns timestamps only, no
- * payload, so this strategy sums counts across the 8 per-gap-type composite
- * markers (see gapEventMarkers.ts) rather than filtering a single generic
- * 'gap.detected' history by payload.
+ * It sums the per-gap-type counts kept in the global analytical profile read model.
  *
  * OUTPUT LANGUAGE NOTE: the RFC's example output references "sessions"
  * (e.g. "over the last 30 sessions"). Session boundaries are not

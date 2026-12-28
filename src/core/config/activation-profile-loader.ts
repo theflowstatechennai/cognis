@@ -3,7 +3,6 @@ import activationProfilesJson from "./activation_profiles.json";
 import {
   ActivationProfile,
   ActivationProfilesConfig,
-  TaskCategory,
   TaskId,
   toTaskId,
   toSkillDomain,
@@ -33,13 +32,6 @@ const activationProfiles: ActivationProfilesConfig = {
 // ---------------------------------------------------------------------------
 
 /**
- * Returns the complete activation profile configuration.
- */
-export function getActivationProfilesConfig(): ActivationProfilesConfig {
-  return activationProfiles;
-}
-
-/**
  * Returns every activation profile in the taxonomy.
  */
 export function getAllActivationProfiles(): readonly ActivationProfile[] {
@@ -53,26 +45,6 @@ export function getActivationProfile(
   taskId: TaskId
 ): ActivationProfile | undefined {
   return activationProfiles.profiles.find(
-    profile => profile.task_id === taskId
-  );
-}
-
-/**
- * Returns all activation profiles belonging to a category.
- */
-export function getActivationProfilesByCategory(
-  category: TaskCategory
-): readonly ActivationProfile[] {
-  return activationProfiles.profiles.filter(
-    profile => profile.category === category
-  );
-}
-
-/**
- * Returns true if an activation profile exists.
- */
-export function hasActivationProfile(taskId: TaskId): boolean {
-  return activationProfiles.profiles.some(
     profile => profile.task_id === taskId
   );
 }

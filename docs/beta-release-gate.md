@@ -25,7 +25,7 @@ Automated checks (`npx tsc --noEmit`, `npm test`, `npm run selftest`) pass again
 |---|---|
 | tsc strict, `npm test`, all selftests | passing |
 | ADR-019 mapper drops raw text | passing (unit level) |
-| Manifest permissions: `sidePanel`, `storage`, `tabs`, `scripting`, `alarms`; no `host_permissions` | recorded; `tabs`/`scripting` are broader than needed |
+| Manifest permissions: `sidePanel`, `storage`, `tabs`, `alarms`; no `host_permissions` | recorded; `tabs` is needed to tell which site is in front |
 | Built extension in Chromium with stand-in chat pages (first run, question, naming, reopening, ending, switching sites) | passing |
 | Real Chromium manual run on the live sites (steps 1–8) | **pending** |
 | Beta release approval | blocked on the manual run |

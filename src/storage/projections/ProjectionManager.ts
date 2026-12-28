@@ -35,7 +35,6 @@ export class ProjectionManager {
         });
       }
     }
-    console.log('[ProjectionManager] Live subscriptions active for', this.builders.length, 'builders.');
   }
 
   /**
@@ -64,7 +63,6 @@ export class ProjectionManager {
    * If sessionId is omitted, it could rebuild from all events (future use case).
    */
   public async rebuildForSession(sessionId: SessionId): Promise<void> {
-    console.log(`[ProjectionManager] Starting rebuild for session ${sessionId}...`);
 
     // 1. Fetch strictly ordered events first
     const events = await this.eventRepo.getBySessionOrdered(sessionId);
@@ -107,7 +105,5 @@ export class ProjectionManager {
         }
       }
     }
-
-    console.log(`[ProjectionManager] Rebuild complete for session ${sessionId}. Processed ${events.length} events.`);
   }
 }

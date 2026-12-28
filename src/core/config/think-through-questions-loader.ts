@@ -50,11 +50,6 @@ export function getThinkThroughSettings(): ThinkThroughSettings {
   return config.settings;
 }
 
-/** Questions for a gap type, in bank order. */
-export function getQuestionsForGap(gapType: GapType): readonly ThinkThroughQuestion[] {
-  return config.dimensions[gapType]?.questions ?? [];
-}
-
 /** Human label for a gap type's dimension (for example "Audience"). */
 export function getDimensionLabel(gapType: GapType): string {
   return config.dimensions[gapType]?.label ?? gapType;

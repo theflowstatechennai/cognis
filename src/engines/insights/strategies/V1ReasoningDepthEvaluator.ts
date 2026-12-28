@@ -30,7 +30,6 @@ import { ConfidenceCalculator } from '../ConfidenceCalculator';
 const MS_PER_DAY = 1000 * 60 * 60 * 24;
 const LOOKBACK_DAYS = 30;
 const MIN_EVIDENCE_COUNT = 5;
-const RESPONSE_ANALYSIS_MARKER = 'response.analysis.completed';
 
 /** Minimum relative change in density required before claiming a trend (avoids reporting noise). */
 const TREND_THRESHOLD = 0.25;

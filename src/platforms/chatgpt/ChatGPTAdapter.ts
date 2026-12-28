@@ -47,8 +47,6 @@ export class ChatGPTAdapter implements PlatformAdapter {
     this.typingObserver.connect();
     this.readingObserver.connect();
     this.submitInterceptor.connect();
-    
-    console.log('[ChatGPTAdapter] Started observing ChatGPT via Composition Root.');
   }
 
   public stop(): void {
@@ -68,7 +66,5 @@ export class ChatGPTAdapter implements PlatformAdapter {
       this.submitInterceptor.destroy();
       this.submitInterceptor = null;
     }
-    
-    console.log('[ChatGPTAdapter] Stopped observing ChatGPT.');
   }
 }

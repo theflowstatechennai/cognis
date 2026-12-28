@@ -66,13 +66,13 @@ export class InsightScheduler {
 
   private async handleSessionEnded(event: DomainEvent<any>): Promise<void> {
     const { sessionId } = event;
-    await this.runPipeline(sessionId, 'session.ended', /* terminal */ true);
+    await this.runPipeline(sessionId, /* terminal */ true);
     this.promptsSinceLastEval = 0;
   }
 
   private async handleResponseCompleted(event: DomainEvent<any>): Promise<void> {
     const { sessionId } = event;
-    await this.runPipeline(sessionId, 'response.completed', /* terminal */ false);
+    await this.runPipeline(sessionId, /* terminal */ false);
   }
 
   private async handlePromptSent(event: DomainEvent<any>): Promise<void> {
@@ -81,7 +81,7 @@ export class InsightScheduler {
     if (this.promptsSinceLastEval >= this.PROMPT_VOLUME_THRESHOLD) {
       const { sessionId } = event;
       this.promptsSinceLastEval = 0;
-      await this.runPipeline(sessionId, 'volume.threshold', /* terminal */ false);
+      await this.runPipeline(sessionId, /* terminal */ false);
     }
   }
 
@@ -94,21 +94,15 @@ export class InsightScheduler {
    *   is set so the pipeline reruns exactly once after the current execution completes,
    *   ensuring the final read model state (status: 'ended') is always observed.
    */
-  private async runPipeline(sessionId: string, trigger: string, terminal: boolean): Promise<void> {
+  private async runPipeline(sessionId: string, terminal: boolean): Promise<void> {
     const inflight = this.inFlightSessions.get(sessionId);
 
     if (inflight) {
-      if (terminal) {
-        inflight.pendingTrigger = 'terminal';
-        console.log(`[InsightScheduler] Pipeline in-flight for ${sessionId}; coalescing terminal trigger '${trigger}'.`);
-      } else {
-        console.log(`[InsightScheduler] Pipeline in-flight for ${sessionId}; dropping intermediate trigger '${trigger}'.`);
-      }
+      if (terminal) inflight.pendingTrigger = 'terminal';
       return;
     }
 
     this.inFlightSessions.set(sessionId, { pendingTrigger: 'none' });
-    console.log(`[InsightScheduler] Triggering pipeline for '${trigger}' (${sessionId})`);
 
     try {
       await this.pipeline.execute(sessionId);
@@ -121,8 +115,7 @@ export class InsightScheduler {
       // If a terminal trigger arrived while we were in-flight, rerun once now
       // that the read models reflect the final session state.
       if (state?.pendingTrigger === 'terminal') {
-        console.log(`[InsightScheduler] Executing coalesced terminal pipeline for session ${sessionId}`);
-        await this.runPipeline(sessionId, 'session.ended (coalesced)', true);
+        await this.runPipeline(sessionId, true);
       }
     }
   }

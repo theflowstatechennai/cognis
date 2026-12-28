@@ -13,7 +13,7 @@
  *   must never crash a domain engine or halt event routing).
  */
 
-import { EventBusContract, ErrorReporter as BusErrorReporter } from '../../core/event-bus/types';
+import { EventBusContract } from '../../core/event-bus/types';
 import { DomainEvent } from '../../core/event-bus/contracts';
 import { EventStoreContract } from '../types';
 import {

@@ -1,9 +1,7 @@
 import { TaxonomyDomain, InsightCandidate } from '../../core/types/insight.types';
 import { EventBusContract } from '../../core/event-bus/types';
 import { SessionReadModel } from '../../storage/projections/builders/SessionProjectionBuilder';
-import { AutomaticityReadModel } from '../../storage/projections/builders/AutomaticityProjectionBuilder';
 import { GapProfileReadModel } from '../../storage/projections/builders/GapProfileProjectionBuilder';
-import { IdentityReadModel } from '../../storage/projections/builders/IdentityProjectionBuilder';
 import { ResponseMetricsReadModel } from '../../storage/projections/builders/ResponseMetricsProjectionBuilder';
 import { GlobalAnalyticalProfileReadModel } from '../../storage/projections/builders/GlobalAnalyticalProfileProjectionBuilder';
 
@@ -13,9 +11,7 @@ export interface ReasoningContext {
   
   // Fully materialized immutable read models
   readonly sessionMetrics: Readonly<SessionReadModel>;
-  readonly automaticityProfile: Readonly<AutomaticityReadModel>;
   readonly gapProfile: Readonly<GapProfileReadModel>;
-  readonly identityProfile: Readonly<IdentityReadModel>;
   readonly responseMetrics: Readonly<ResponseMetricsReadModel>;
   readonly globalAnalyticalProfile: Readonly<GlobalAnalyticalProfileReadModel>;
 }

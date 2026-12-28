@@ -2,7 +2,6 @@ import { EventBus } from '../../core/event-bus/EventBus';
 import { PlatformConfig } from '../selectors/interfaces';
 import { translateTypingSnapshot, TypingSnapshot } from '../translators/TypingTranslator';
 import { SessionId } from '../../core/types/session.types';
-import { ResponseEvents, SessionEvents } from '../../core/event-bus/registry';
 import { GapDetectionEngine } from '../../engines/gap/GapDetectionEngine';
 
 export class TypingObserver {
@@ -71,7 +70,6 @@ export class TypingObserver {
       }
     }, options);
 
-    console.log('[TypingObserver] Attached and observing (Event Delegation). Initial node found:', !!this.inputNode);
     return true;
   }
 
@@ -86,7 +84,6 @@ export class TypingObserver {
     this.disconnect();
     this.inputNode = null; // Prevent DOM leaks
     this.isDestroyed = true;
-    console.log('[TypingObserver] Destroyed.');
   }
 
   private getInputValue(): string {
@@ -166,7 +163,6 @@ export class TypingObserver {
 
     const pauseDuration = Date.now() - this.lastTypingTime;
     const currentText = this.getInputValue();
-    console.log('[TypingObserver] Pause detected. Text length:', currentText.length, 'Duration (ms):', pauseDuration);
     
     if (this.gapEngine) {
       this.gapEngine.captureTransientText(currentText);

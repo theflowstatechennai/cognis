@@ -88,7 +88,6 @@ export class ResponseObserver {
       }
     }
 
-    console.log('[ResponseObserver] Attached and observing.');
     return true;
   }
 
@@ -117,7 +116,6 @@ export class ResponseObserver {
     // Explicitly nullify DOM references to prevent leaks
     this.currentResponseNode = null;
     this.isDestroyed = true;
-    console.log('[ResponseObserver] Destroyed.');
   }
 
   private handleMutations(mutations: MutationRecord[]): void {

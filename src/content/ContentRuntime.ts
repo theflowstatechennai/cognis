@@ -12,8 +12,6 @@ import { PlatformManager } from '../platforms/manager/PlatformManager';
 import { ContentScriptEnricher } from './ContentScriptEnricher';
 import { EnrichmentPreference } from './EnrichmentPreference';
 
-const ENRICH_TIMEOUT_MS = 1500;
-
 export interface ContentRuntimeDeps {
   readonly eventBus: EventBus;
   readonly queries: BackgroundQueries;
@@ -41,9 +39,7 @@ export class ContentRuntime {
 
     // Prompt enrichment is opt-in (ADR-026): off unless the user switched it on in the panel.
     this.preference = new EnrichmentPreference(settings);
-    this.enricher = new ContentScriptEnricher(
-      eventBus, new EnrichmentEngine(), ENRICH_TIMEOUT_MS, () => this.preference.isEnabled()
-    );
+    this.enricher = new ContentScriptEnricher(eventBus, new EnrichmentEngine(), () => this.preference.isEnabled());
     this.enricher.start();
     this.platform = new PlatformManager(eventBus, gapEngine, this.enricher);
   }
