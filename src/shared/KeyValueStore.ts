@@ -56,6 +56,14 @@ export const THINKTHROUGH_STORAGE_KEYS = Object.freeze({
   badgeEnabled: 'cognis.thinkthrough.badgeEnabled',
 });
 
+/** Side panel preferences. */
+export const PANEL_STORAGE_KEYS = Object.freeze({
+  /** boolean: the introduction was finished or skipped. */
+  introDone: 'cognis.panel.introDone',
+  /** 'system' | 'light' | 'dark' */
+  appearance: 'cognis.panel.appearance',
+});
+
 export const ENRICHMENT_STORAGE_KEYS = Object.freeze({
   /** `true` only when the user switched prompt enrichment on. Absent means off (ADR-026). */
   enabled: 'cognis.enrichment.enabled',

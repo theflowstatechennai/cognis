@@ -1,0 +1,226 @@
+/*
+ * The panel's whole style. Everything is under .cognis because the web preview shows the
+ * panel inside an ordinary page. One typeface at one weight: size, italic and tone do the work.
+ */
+@font-face { font-family: 'Instrument Serif'; font-style: normal; font-weight: 400; font-display: block; src: url('../assets/fonts/instrument-serif-latin-400-normal.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Instrument Serif'; font-style: italic; font-weight: 400; font-display: block; src: url('../assets/fonts/instrument-serif-latin-400-italic.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Instrument Serif'; font-style: normal; font-weight: 400; font-display: swap; src: url('../assets/fonts/instrument-serif-latin-ext-400-normal.woff2') format('woff2'); unicode-range: U+0100-0130, U+0132-0151, U+0154-02BA, U+02BD-02C5, U+02C7-02CC, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'Instrument Serif'; font-style: italic; font-weight: 400; font-display: swap; src: url('../assets/fonts/instrument-serif-latin-ext-400-italic.woff2') format('woff2'); unicode-range: U+0100-0130, U+0132-0151, U+0154-02BA, U+02BD-02C5, U+02C7-02CC, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+
+/* The page the extension's panel lives in. */
+html:has(> body > #root > .cognis), body:has(> #root > .cognis), #root:has(> .cognis) { height: 100%; margin: 0; }
+
+.cognis {
+  color-scheme: light dark;
+  --ground: light-dark(#ecedef, #0d0e10);
+  --raised: light-dark(#f7f8f9, #16181b);
+  --ink: light-dark(#16181c, #eceef1);
+  --ink-2: light-dark(#50555e, #a9afb9);
+  --ink-3: light-dark(#626873, #868d98);
+  --line: light-dark(#d3d6db, #272a2f);
+  --edge: light-dark(#8a909b, #626873);
+  --danger: light-dark(#8f2f45, #e08aa6);
+  /* Steel coloured by heat: the lowest step is the metal itself. */
+  --heat-0: light-dark(#d3d6db, #272a2f);
+  --heat-1: light-dark(#e2c98a, #33507a);
+  --heat-2: light-dark(#c98a4b, #7f4d78);
+  --heat-3: light-dark(#8a4f7d, #c98a4b);
+  --heat-4: light-dark(#35558f, #f0d596);
+  --coasting: light-dark(#b98a2f, #e0be73);
+  --stretch: light-dark(#35558f, #8fb0e8);
+  --overload: light-dark(#9a3f5e, #e08aa6);
+  --open: light-dark(#b5763a, #d79a5c);
+
+  height: 100%;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--ground);
+  color: var(--ink);
+  font: 400 17px/1.4 'Instrument Serif', 'Iowan Old Style', Georgia, serif;
+  font-synthesis: none;
+  letter-spacing: 0.005em;
+  -webkit-font-smoothing: antialiased;
+}
+.cognis[data-appearance='light'] { color-scheme: light; }
+.cognis[data-appearance='dark'] { color-scheme: dark; }
+
+.cognis *, .cognis *::before, .cognis *::after { box-sizing: border-box; }
+.cognis :is(h1, h2, h3, p, ul, ol, figure, blockquote) { margin: 0; padding: 0; font: inherit; }
+.cognis :is(ul, ol) { list-style: none; }
+.cognis h1 { font-size: 30px; line-height: 1.12; letter-spacing: -0.01em; text-wrap: balance; }
+.cognis h2 { font-size: 20px; line-height: 1.25; }
+.cognis h3 { font-size: 18px; line-height: 1.3; }
+.cognis p { color: var(--ink-2); text-wrap: pretty; }
+.cognis .lead { font-size: 20px; color: var(--ink); }
+.cognis .is-sentence::first-letter { text-transform: uppercase; }
+.cognis .note { font-size: 15px; line-height: 1.35; color: var(--ink-3); }
+.cognis .note:empty { display: none; }
+.cognis .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Controls */
+.cognis :is(button, input, textarea) { font: inherit; letter-spacing: inherit; color: inherit; }
+.cognis button { background: none; border: 0; padding: 0; cursor: pointer; text-align: left; }
+.cognis button:disabled { cursor: default; opacity: 0.45; }
+.cognis :is(button, input, textarea):focus-visible { outline: 2px solid var(--stretch); outline-offset: 2px; }
+.cognis .button { min-height: 36px; padding: 5px 15px 6px; border: 1px solid var(--edge); border-radius: 3px; white-space: nowrap; }
+.cognis .button:hover:enabled { border-color: var(--ink); }
+.cognis .button:active:enabled { background: var(--line); }
+.cognis .button.is-primary { background: var(--ink); border-color: var(--ink); color: var(--ground); }
+.cognis .button.is-primary:hover:enabled { background: var(--ink-2); border-color: var(--ink-2); }
+.cognis .button.is-danger { border-color: var(--danger); color: var(--danger); }
+.cognis .text-button { min-height: 32px; color: var(--ink-2); text-decoration: underline; text-decoration-thickness: 1px; text-decoration-color: var(--edge); text-underline-offset: 3px; }
+.cognis .text-button:hover { color: var(--ink); text-decoration-color: currentColor; }
+.cognis .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.cognis .field { width: 100%; padding: 8px 11px 9px; background: var(--raised); border: 1px solid var(--edge); border-radius: 3px; font-size: 18px; line-height: 1.35; resize: vertical; }
+.cognis .field::placeholder { color: var(--ink-3); opacity: 1; }
+.cognis .field::-webkit-search-cancel-button { appearance: none; }
+.cognis textarea.field { min-height: 92px; field-sizing: content; max-height: 280px; }
+
+/* Frame */
+.cognis .top { flex: none; display: flex; align-items: center; gap: 12px; padding: 14px 20px 0; }
+.cognis .brand { display: flex; align-items: center; gap: 9px; font-size: 18px; }
+.cognis .mark { display: block; background: currentColor; }
+.cognis .page-label { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: flex-end; gap: 7px; font-size: 15px; color: var(--ink-3); white-space: nowrap; }
+.cognis .gear { flex: none; width: 32px; height: 32px; margin-right: -7px; display: grid; place-items: center; border-radius: 3px; color: var(--ink-2); }
+.cognis .gear:is(:hover, [aria-pressed='true']) { color: var(--ink); background: var(--line); }
+.cognis .gear svg { width: 20px; fill: none; stroke: currentColor; stroke-width: 1.3; stroke-linecap: round; }
+.cognis .tabs { flex: none; display: flex; gap: 20px; padding: 14px 20px 10px; border-bottom: 1px solid var(--line); }
+.cognis .tabs button { font-size: 28px; line-height: 1.15; letter-spacing: -0.01em; color: var(--ink-3); }
+.cognis .tabs button:hover, .cognis .tabs button[aria-current] { color: var(--ink); }
+.cognis .tabs button[aria-current] { font-style: italic; }
+.cognis .tabs sup { margin-left: 3px; font-size: 16px; font-style: normal; line-height: 1; vertical-align: 9px; color: var(--open); }
+.cognis .body { flex: 1; min-height: 0; overflow: hidden auto; overscroll-behavior: contain; padding: 22px 20px 40px; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+.cognis .notice { display: grid; justify-items: start; gap: 12px; margin-bottom: 26px; padding: 14px 16px 16px; background: var(--raised); border-radius: 3px; }
+.cognis .notice p { color: var(--ink); }
+
+/* Sections */
+.cognis .stack { display: grid; grid-template-columns: minmax(0, 1fr); gap: 30px; }
+.cognis .stack > section { display: grid; grid-template-columns: minmax(0, 1fr); gap: 9px; justify-items: stretch; }
+.cognis .stack > section > .text-button { justify-self: start; }
+.cognis .session-head { gap: 12px; }
+.cognis .session-head h1 { font-size: 38px; line-height: 1.02; letter-spacing: -0.018em; }
+.cognis .session-head h1 em { display: block; font-size: 26px; line-height: 1.15; letter-spacing: -0.01em; color: var(--ink-2); }
+.cognis .session-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+.cognis .timer { font-size: 26px; line-height: 1; font-variant-numeric: tabular-nums lining-nums; }
+.cognis .waiting { display: grid; gap: 12px; padding: 16px 18px; background: var(--ink); color: var(--ground); border-radius: 3px; }
+.cognis .waiting q { font-size: 23px; line-height: 1.18; quotes: none; text-wrap: balance; }
+.cognis .waiting span { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; opacity: 0.8; }
+.cognis .waiting:hover span { opacity: 1; }
+.cognis .checks { display: grid; gap: 7px; }
+.cognis .checks li { padding-left: 14px; border-left: 2px solid var(--open); line-height: 1.35; }
+.cognis .insight + .insight { margin-top: 6px; }
+
+/* State */
+.cognis .state-name { font-size: 32px; line-height: 1.05; letter-spacing: -0.012em; font-style: italic; color: var(--ink); }
+.cognis .ink-stretch { color: var(--stretch); }
+.cognis .ink-coasting { color: light-dark(#8a6416, #e0be73); }
+.cognis .ink-overload { color: var(--overload); }
+.cognis .ink-unknown { color: var(--ink-2); }
+.cognis .ribbon svg { display: block; width: 100%; height: 14px; margin-top: 4px; background: var(--line); }
+.cognis .ribbon figcaption { display: flex; flex-wrap: wrap; gap: 3px 16px; margin-top: 8px; font-size: 15px; color: var(--ink-2); }
+.cognis .fill-unknown { fill: var(--line); }
+.cognis .fill-stretch { fill: var(--stretch); background: var(--stretch); }
+.cognis .fill-coasting { fill: var(--coasting); background: var(--coasting); }
+.cognis .fill-overload { fill: var(--overload); background: var(--overload); }
+.cognis .dot { display: inline-block; flex: none; width: 9px; height: 9px; border-radius: 50%; }
+.cognis :is(figcaption, .region-list, .grid-note, .came-up) .dot { margin-right: 7px; }
+.cognis .dot.is-open { background: var(--open); }
+.cognis .dot.is-answered { background: var(--stretch); }
+.cognis .dot.is-live { background: var(--stretch); }
+.cognis .dot.is-none { width: 5px; height: 5px; background: var(--edge); }
+
+/* Expected regions */
+.cognis .brain svg { display: block; width: 100%; max-width: 380px; margin: 0 auto; }
+.cognis .region { cursor: pointer; }
+.cognis .heat-0 { fill: var(--heat-0); background: var(--heat-0); }
+.cognis .heat-1 { fill: var(--heat-1); background: var(--heat-1); }
+.cognis .heat-2 { fill: var(--heat-2); background: var(--heat-2); }
+.cognis .heat-3 { fill: var(--heat-3); background: var(--heat-3); }
+.cognis .heat-4 { fill: var(--heat-4); background: var(--heat-4); }
+.cognis .folds { fill: none; stroke: var(--ground); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+.cognis .folds.is-deep { stroke-width: 3.4; }
+.cognis .pin { fill: var(--ground); stroke: var(--ink); stroke-width: 2; pointer-events: none; }
+.cognis .brain figcaption { margin-top: 8px; min-height: 2.8em; color: var(--ink-2); }
+.cognis .brain figcaption strong { font-weight: 400; color: var(--ink); }
+.cognis .region-list { display: flex; flex-wrap: wrap; gap: 2px 16px; margin-top: 4px; }
+.cognis .region-list button { min-height: 30px; font-size: 16px; color: var(--ink-2); }
+.cognis .region-list button:is(:hover, [aria-pressed='true']) { color: var(--ink); }
+.cognis .region-list button[aria-pressed='true'] { font-style: italic; }
+
+/* Choosing a task */
+.cognis .picker { display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; }
+.cognis .picker .field { margin-top: -8px; }
+.cognis .picker-head { display: flex !important; align-items: baseline; justify-content: space-between; gap: 16px; }
+.cognis .picker-group h2 { margin-bottom: 4px; font-size: 16px; font-style: italic; color: var(--ink-3); }
+.cognis .task-row, .cognis .skill { display: block; width: 100%; padding: 8px 0 9px; border-top: 1px solid var(--line); font-size: 20px; line-height: 1.25; }
+.cognis .task-row:hover { font-style: italic; }
+.cognis .skill > div { display: flex; flex-wrap: wrap; gap: 0 16px; }
+.cognis .skill button { min-height: 30px; font-size: 17px; font-style: italic; color: var(--ink-2); text-decoration: underline; text-decoration-thickness: 1px; text-decoration-color: var(--edge); text-underline-offset: 3px; }
+.cognis .skill button:hover { color: var(--ink); text-decoration-color: currentColor; }
+
+/* Think */
+.cognis .stack > .think-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: -8px; }
+.cognis .think-head .text-button { flex: none; }
+.cognis .question { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.cognis .question + .question { padding-top: 28px; border-top: 1px solid var(--line); }
+.cognis .question h1 { margin-top: -8px; }
+.cognis .question.is-answered h1 { font-size: 20px; line-height: 1.25; letter-spacing: 0; color: var(--ink-2); }
+.cognis blockquote { padding-left: 14px !important; border-left: 2px solid var(--stretch); font-size: 20px !important; line-height: 1.3 !important; white-space: pre-wrap; overflow-wrap: anywhere; }
+.cognis .rate { display: flex; flex-wrap: wrap; align-items: center; gap: 0 14px; font-size: 16px; color: var(--ink-2); }
+.cognis .confirm { display: grid; gap: 12px; padding: 16px 18px 18px; background: var(--raised); border: 1px solid var(--edge); border-radius: 3px; }
+.cognis .confirm p:not(.note) { color: var(--ink); }
+
+/* Record */
+.cognis .stack h1 b { font-weight: 400; font-style: italic; color: var(--stretch); }
+.cognis .grid table { width: 100%; border-collapse: collapse; }
+.cognis .grid th { width: 1%; padding: 0 12px 0 0; font-weight: 400; text-align: left; white-space: nowrap; }
+.cognis .grid td { height: 29px; padding: 0; text-align: center; border-top: 1px solid var(--line); }
+.cognis .grid th { border-top: 1px solid var(--line); }
+.cognis .grid td .dot { vertical-align: middle; }
+.cognis .grid td .dot.is-none { width: 3px; height: 3px; }
+.cognis .grid .count { width: 26px; text-align: right; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.cognis .grid-note { display: flex; flex-wrap: wrap; gap: 0 16px; min-height: 2.7em; padding-top: 9px; border-top: 1px solid var(--line); font-size: 16px; line-height: 1.35; }
+.cognis .bars { display: grid; gap: 11px; }
+.cognis .bars li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; }
+.cognis .bars li > span + span { color: var(--ink-2); }
+.cognis .bars i { grid-column: 1 / -1; height: 4px; background: var(--ink-3); }
+.cognis .sessions li, .cognis .came-up li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 12px; padding: 8px 0 9px; border-top: 1px solid var(--line); }
+.cognis .sessions span:first-child { font-size: 19px; }
+.cognis .sessions span:not(:first-child) { font-size: 15px; line-height: 1.6; color: var(--ink-3); }
+.cognis .sessions span:nth-child(even) { text-align: right; }
+.cognis .came-up li { grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 0; }
+.cognis .came-up span { color: var(--ink-3); font-size: 15px; }
+
+/* Settings */
+.cognis .setting { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 16px; align-items: start; padding: 4px 0; }
+.cognis .setting-name { font-size: 18px; margin-bottom: 2px; }
+.cognis .switch { width: 40px; height: 22px; margin-top: 3px; padding: 2px; border: 1px solid var(--edge); border-radius: 11px; }
+.cognis .switch span { display: block; width: 16px; height: 16px; border-radius: 50%; background: var(--edge); transition: transform 0.15s; }
+.cognis .switch[aria-checked='true'] { background: var(--ink); border-color: var(--ink); }
+.cognis .switch[aria-checked='true'] span { background: var(--ground); transform: translateX(18px); }
+.cognis .choices { display: flex; flex-wrap: wrap; gap: 0 20px; }
+.cognis .choices button { min-height: 34px; font-size: 18px; color: var(--ink-3); }
+.cognis .choices button:hover { color: var(--ink); }
+.cognis .choices button[aria-checked='true'] { color: var(--ink); font-style: italic; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.cognis .about { display: grid; gap: 18px; margin-top: 6px; }
+.cognis .about-field { display: grid; gap: 7px; }
+.cognis .about-field label { font-size: 18px; }
+.cognis .examples { display: flex; flex-wrap: wrap; gap: 0 14px; }
+.cognis .examples button { min-height: 28px; font-size: 16px; font-style: italic; color: var(--ink-3); }
+.cognis .examples button:hover, .cognis .examples button[aria-pressed='true'] { color: var(--ink); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+
+/* First run */
+.cognis .intro { flex: 1; min-height: 0; overflow: hidden auto; display: flex; flex-direction: column; }
+.cognis .intro-plate { flex: 1 1 40%; min-height: 200px; display: grid; place-items: center; padding: 32px; background: #000; }
+.cognis .chrome-mark { display: block; width: min(78%, 340px); height: auto; }
+.cognis .intro-body { display: grid; gap: 14px; padding: 28px 24px 36px; }
+.cognis .intro-body h1 { font-size: 40px; line-height: 1.02; letter-spacing: -0.02em; }
+.cognis .intro-body > .actions { margin-top: 8px; gap: 8px 20px; }
+.cognis form.intro-body { margin: auto 0; }
+.cognis form.intro-body .about-field { gap: 14px; }
+.cognis form.intro-body label { font-size: 34px; line-height: 1.08; letter-spacing: -0.015em; text-wrap: balance; }
+.cognis form.intro-body .examples button { min-height: 34px; font-size: 19px; }
+
+@media (prefers-reduced-motion: reduce) { .cognis * { transition: none !important; } }

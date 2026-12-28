@@ -1,0 +1,28 @@
+/* The page around the panel. Deliberately plain: it stands in for someone else's site. */
+html, body, #preview { height: 100%; margin: 0; }
+.preview { height: 100%; display: grid; grid-template-columns: minmax(0, 1fr) var(--panel); background: light-dark(#fff, #1b1b1b); color: light-dark(#1f1f1f, #ececec); color-scheme: light dark; font: 15px/1.55 system-ui, sans-serif; }
+.preview-page { min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+.preview-panel { min-width: 0; min-height: 0; border-left: 1px solid light-dark(#c9c9c9, #000); }
+.preview-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding: 10px 16px; border-bottom: 1px solid light-dark(#e4e4e4, #303030); font-size: 13px; color: light-dark(#5c5c5c, #a5a5a5); }
+.preview-bar button { font: inherit; color: inherit; background: none; border: 0; padding: 4px 2px; cursor: pointer; }
+.preview-bar button:is(:hover, [aria-pressed='true']) { color: light-dark(#000, #fff); text-decoration: underline; text-underline-offset: 3px; }
+.preview-gap { flex: 1; }
+.chat { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.chat-log { flex: 1; min-height: 0; overflow: auto; padding: 24px max(20px, calc(50% - 350px)); }
+.chat-empty { max-width: 460px; margin: 16vh auto 0; color: light-dark(#5c5c5c, #a5a5a5); }
+.chat-empty p { margin: 0 0 8px; }
+.chat-empty p:first-child { font-size: 20px; color: light-dark(#1f1f1f, #ececec); }
+.turn { margin-bottom: 22px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.turn.is-user { display: flex; justify-content: flex-end; }
+.turn.is-user > div { max-width: 80%; padding: 9px 14px; border-radius: 16px; background: light-dark(#f0f0f0, #2e2e2e); }
+.composer { display: flex; align-items: flex-end; gap: 10px; width: min(700px, calc(100% - 40px)); box-sizing: border-box; margin: 0 auto 22px; padding: 11px 11px 11px 18px; border: 1px solid light-dark(#cfcfcf, #444); border-radius: 24px; }
+#prompt-textarea { flex: 1; min-width: 0; min-height: 24px; max-height: 200px; padding: 5px 0; overflow: auto; outline: none; overflow-wrap: anywhere; }
+#prompt-textarea[data-empty='true']::before { content: attr(data-placeholder); position: absolute; color: light-dark(#767676, #8f8f8f); pointer-events: none; }
+.composer:focus-within { border-color: light-dark(#7a7a7a, #8a8a8a); }
+.composer button { font: inherit; padding: 5px 15px; border: 0; border-radius: 17px; background: light-dark(#1f1f1f, #ececec); color: light-dark(#fff, #1b1b1b); cursor: pointer; }
+.composer button:disabled { opacity: 0.3; cursor: default; }
+@media (max-width: 700px) {
+  .preview { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 2fr) minmax(0, 3fr); }
+  .preview-panel { border-left: 0; border-top: 1px solid light-dark(#c9c9c9, #000); }
+  .chat-empty { margin-top: 12px; }
+}

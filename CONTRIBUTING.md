@@ -22,7 +22,8 @@ git config core.hooksPath .githooks
 ## Before you open a pull request
 
 ```bash
-npm run test       # schema validation and generated assets
+npm run web        # the panel in a browser tab, updating as you edit
+npm run test       # schema validation
 npm run selftest   # engine self-tests
 ```
 

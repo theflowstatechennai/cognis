@@ -1,6 +1,6 @@
 # ADR-022: Automaticity UI Deferral
 
-- **Status:** 🟢 ACTIVE
+- **Status:** 🟢 ACTIVE, except decision 2, replaced by [ADR-027](ADR-027-panel-redesign.md)
 - **Date:** 2026-10
 - **Context:** Surface B previously rendered an "Automaticity" card and a dashed transition marker on `MotorProgressChart`. An audit revealed that the underlying automaticity transition threshold was research-grade and uncalibrated, risking presenting speculative conclusions to beta users.
 - **Decision:**
