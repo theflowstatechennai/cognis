@@ -4,38 +4,19 @@ interface SessionMetricsProps {
     session: SessionRecord | null;
 }
 
+/** Shows only what is known about the session. Add a metric here once it is really computed. */
 export function SessionMetrics({ session }: SessionMetricsProps) {
-    if (!session) {
+    if (!session?.startedAt) {
         return null;
     }
 
-    const timeString = session.startedAt 
-        ? new Date(session.startedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-        : '--:--';
-
-    // Mock values for derived metrics for now
-    const focusValue = 85;
-    const revisionValue = 30;
+    const startedAt = new Date(session.startedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 
     return (
         <section className="session-metrics">
             <div className="task-picker-header">
                 <h2 className="section-heading" style={{ marginBottom: 0 }}>Session</h2>
-                <span className="micro-label">{timeString}</span>
-            </div>
-
-            <div className="metric-row">
-                <span>Focus</span>
-                <div className="metric-bar-container">
-                    <div className="metric-bar-fill" style={{ width: `${focusValue}%` }} />
-                </div>
-            </div>
-            
-            <div className="metric-row">
-                <span>Revision</span>
-                <div className="metric-bar-container">
-                    <div className="metric-bar-fill" style={{ width: `${revisionValue}%` }} />
-                </div>
+                <span className="micro-label">Started {startedAt}</span>
             </div>
         </section>
     );

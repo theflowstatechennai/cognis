@@ -5,23 +5,25 @@ interface CurrentStateProps {
     isStreaming: boolean;
 }
 
+/**
+ * What Cognis itself is doing right now. It does not name a cognitive state (Stretch,
+ * Coasting, Overload): the state engine's result does not reach the panel yet.
+ */
 export function CurrentState({ sessionState, isStreaming }: CurrentStateProps) {
-    let title = "Stretch";
-    let desc = "You're working steadily.";
+    let title = "Session active";
+    let desc = "Cognis is observing this session.";
 
     if (isStreaming) {
         title = "Analyzing response";
         desc = "Cognis is processing the outcome.";
     } else if (sessionState === SessionState.IDLE || sessionState === SessionState.TASK_SELECTED) {
         title = "Waiting";
-        desc = "Cognis is observing.";
+        desc = "No session is running.";
     }
-    // We can expand this with semantic inference based on real data later, 
-    // for now we'll stick to a default working state if active.
 
     return (
         <section>
-            <span className="micro-label">Current State</span>
+            <span className="micro-label">Status</span>
             <div className="hero-state" style={{ marginTop: "0.6rem" }}>
                 <div className="state-name">{title}</div>
                 <div className="state-desc">{desc}</div>
