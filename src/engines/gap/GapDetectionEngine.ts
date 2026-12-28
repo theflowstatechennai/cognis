@@ -9,7 +9,7 @@
  *
  * Architecture note — the sensory-input edge:
  *   Raw prompt text is TRANSIENT SENSORY INPUT, not a domain event. The event
- *   contracts deliberately carry only a `currentTextHash`, never the text, so
+ *   contracts deliberately carry only counts, never the text or a hash of it, so
  *   that nothing persists raw prompts (Local-First law). Detection still needs
  *   the words, so the perception layer hands live text to `analyze(text)`
  *   in-memory — the same shape future Arc hardware will use to hand raw signal

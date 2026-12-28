@@ -137,7 +137,6 @@ export class SyntheticEventGenerator {
       {
         textLength: text.length,
         wordCount: words.length,
-        currentTextHash: cyrb53(text).toString(),
         revisionDepth,
       },
       this.options,

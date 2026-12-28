@@ -7,8 +7,7 @@
  * `transaction.objectStore`). It proves that:
  *   1. v5 deletes `signal_frame` and `state_score` and touches nothing else;
  *   2. v5 is idempotent (a database without the stores is left alone);
- *   3. the registry runs v5 last, so a fresh install and an upgrade from v4 both
- *      end with the same four stores;
+ *   3. a fresh install and an upgrade from v4 both end with the same four stores;
  *   4. every store RetentionPolicy prunes survives the chain and has the
  *      `by-timestamp` index RetentionRepository requires.
  *
@@ -65,12 +64,13 @@ class MockDatabase {
     this.deleted.push(name);
   }
 
-  /** Stands in for the version-change transaction (v3 reads keyPath through it). */
+  /** Stands in for the version-change transaction (v3 reads keyPath, v6 opens cursors; no rows here). */
   readonly transaction = {
     objectStore: (name: string) => {
       const store = this.stores.get(name);
       if (!store) throw new Error(`no store ${name}`);
-      return { keyPath: store.keyPath };
+      const openCursor = () => ({});
+      return { keyPath: store.keyPath, openCursor, index: () => ({ openCursor }) };
     },
   };
 
@@ -118,9 +118,9 @@ function run(): Checker {
     c.eq(db.deleted.length, 0, "v5 deletes nothing when the stores are absent");
   }
 
-  // 3. Registry: v5 is registered last; fresh install and v4 upgrade converge.
+  // 3. Registry: v5 is registered; fresh install and v4 upgrade converge.
   {
-    c.eq(migrations[migrations.length - 1]?.version, 5, "latest registered migration is v5");
+    c.ok(migrations.includes(v5Migration), "v5 is registered");
     const ascending = migrations.every((m, i) => i === 0 || m.version > migrations[i - 1].version);
     c.ok(ascending, "registry versions are strictly ascending");
 

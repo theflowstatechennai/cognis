@@ -136,7 +136,9 @@ export interface SessionResumedPayload {
  * Payload for prompt.typed
  *
  * Purpose: Captures real-time typing metrics without storing raw text.
- *          Prompt hashes only; no raw prompt storage (Constitution Section 2).
+ *          Carries no hash of the text: a hash per keystroke lets the prompt be
+ *          rebuilt one character at a time (ADR-026). Rows stored before that
+ *          decision had `currentTextHash`; the v6 migration removes it.
  * Producer: Perception Layer (content script)
  * Consumer: State Engine, Gap Detection Engine
  */
@@ -146,9 +148,6 @@ export interface PromptTypedPayload {
 
   /** Current word count of the prompt text. */
   readonly wordCount: number;
-
-  /** Hash of the current prompt text. Never the raw text itself. */
-  readonly currentTextHash: string;
 
   /** Number of revisions/edits the user has made to this prompt. */
   readonly revisionDepth: number;

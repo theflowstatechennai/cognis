@@ -22,7 +22,7 @@ export class DefaultPersistenceMapper {
   // For privacy-sensitive events, we use an explicit ALLOWLIST.
   // Any field not on this list is dropped, protecting against unknown raw text fields.
   private readonly allowedFields: TransportPolicyMap = {
-    [PromptEvents.TYPED]: ['textLength', 'wordCount', 'currentTextHash', 'revisionDepth'],
+    [PromptEvents.TYPED]: ['textLength', 'wordCount', 'revisionDepth'],
     [PromptEvents.SENT]: ['promptHash', 'textLength', 'wordCount', 'wasEnriched'],
     [PromptEvents.CANCELLED]: ['textLength', 'textHash'],
     // Think-through (ADR-025): ids, enums and buckets only. Anything else is dropped.

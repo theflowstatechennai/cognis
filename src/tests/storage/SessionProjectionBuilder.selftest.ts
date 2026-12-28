@@ -53,12 +53,12 @@ async function runSessionProjectionBuilderTests() {
   c.eq(model.hasTypingActivity, false, 'Empty session should have hasTypingActivity = false');
 
   // Test 2: One prompt.typed -> hasTypingActivity = true
-  await builder.handleEvent(createDomainEvent(PromptEvents.TYPED, sessionId, 'test', { textLength: 10, wordCount: 2, currentTextHash: 'abc', revisionDepth: 0 }, options));
+  await builder.handleEvent(createDomainEvent(PromptEvents.TYPED, sessionId, 'test', { textLength: 10, wordCount: 2, revisionDepth: 0 }, options));
   model = await repo.get<any>(`session-v1_${sessionId}`);
   c.eq(model.hasTypingActivity, true, 'One prompt.typed should set hasTypingActivity = true');
 
   // Test 3: Multiple prompt.typed -> remains true (idempotency)
-  await builder.handleEvent(createDomainEvent(PromptEvents.TYPED, sessionId, 'test', { textLength: 12, wordCount: 3, currentTextHash: 'abcd', revisionDepth: 1 }, options));
+  await builder.handleEvent(createDomainEvent(PromptEvents.TYPED, sessionId, 'test', { textLength: 12, wordCount: 3, revisionDepth: 1 }, options));
   model = await repo.get<any>(`session-v1_${sessionId}`);
   c.eq(model.hasTypingActivity, true, 'Multiple prompt.typed should keep hasTypingActivity = true');
 
@@ -75,12 +75,12 @@ async function runSessionProjectionBuilderTests() {
 
   // Test 6: Prompt before session.started (lifecycle test on new session)
   const sessionId2 = toSessionId('session-proj-test2');
-  await builder.handleEvent(createDomainEvent(PromptEvents.TYPED, sessionId2, 'test', { textLength: 10, wordCount: 2, currentTextHash: 'abc', revisionDepth: 0 }, options));
+  await builder.handleEvent(createDomainEvent(PromptEvents.TYPED, sessionId2, 'test', { textLength: 10, wordCount: 2, revisionDepth: 0 }, options));
   let model2 = await repo.get<any>(`session-v1_${sessionId2}`);
   c.eq(model2, undefined, 'Prompt before session.started should be ignored by builder lifecycle');
 
   // Test 7: Prompt after session.ended (late evidence Issue 3B logic check on projection)
-  await builder.handleEvent(createDomainEvent(PromptEvents.TYPED, sessionId, 'test', { textLength: 15, wordCount: 4, currentTextHash: 'abcde', revisionDepth: 2 }, options));
+  await builder.handleEvent(createDomainEvent(PromptEvents.TYPED, sessionId, 'test', { textLength: 15, wordCount: 4, revisionDepth: 2 }, options));
   model = await repo.get<any>(`session-v1_${sessionId}`);
   c.eq(model.hasTypingActivity, true, 'Prompt after session.ended still updates projection');
 

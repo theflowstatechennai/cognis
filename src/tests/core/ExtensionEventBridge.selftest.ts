@@ -100,7 +100,7 @@ async function main(): Promise<void> {
 
   // 3) Non-whitelisted types do not cross the bridge.
   const before = net.traffic.length;
-  const typed = createDomainEvent(PromptEvents.TYPED, session, 'panel', { textLength: 1, wordCount: 1, currentTextHash: 'h', revisionDepth: 0 } as any);
+  const typed = createDomainEvent(PromptEvents.TYPED, session, 'panel', { textLength: 1, wordCount: 1, revisionDepth: 0 } as any);
   net.as('side-panel', () => panelBus.publish(PromptEvents.TYPED, typed as any));
   c.ok(net.traffic.length === before, 'event type outside the panel whitelist generates no IPC traffic');
   c.ok(!stored.some((e) => e.id === typed.id), 'non-whitelisted event is not persisted by the background');

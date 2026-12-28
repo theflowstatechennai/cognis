@@ -150,7 +150,7 @@ export function runGapSelfTest(): SelfTestReport {
     timestamp: toTimestamp(2),
     sessionId: session,
     source: "test",
-    payload: { textLength: 16, wordCount: 3, currentTextHash: "abc", revisionDepth: 0 },
+    payload: { textLength: 16, wordCount: 3, revisionDepth: 0 },
   });
 
   engine.analyze("Write a function");

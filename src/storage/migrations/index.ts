@@ -18,6 +18,7 @@ import { v2Migration } from "./v2";
 import { v3Migration } from "./v3";
 import { v4Migration } from "./v4";
 import { v5Migration } from "./v5";
+import { v6Migration } from "./v6";
 
 /** All migrations in ascending version order. */
 export const migrations: Migration[] = [
@@ -26,6 +27,7 @@ export const migrations: Migration[] = [
   v3Migration,
   v4Migration,
   v5Migration,
+  v6Migration,
 ];
 
 export { v1Migration } from "./v1";
@@ -33,3 +35,4 @@ export { v2Migration } from "./v2";
 export { v3Migration } from "./v3";
 export { v4Migration } from "./v4";
 export { v5Migration } from "./v5";
+export { v6Migration } from "./v6";

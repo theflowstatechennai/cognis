@@ -122,18 +122,15 @@ export class TypingObserver {
     const text = this.getInputValue();
     const textLength = text.length;
     const wordCount = text.split(/\s+/).filter(w => w.length > 0).length;
-    const hash = this.cyrb53(text).toString();
 
     this.publish({
       sessionId: this.sessionId,
       isTyping: true,
       textLength,
       wordCount,
-      currentTextHash: hash,
       revisionDepth: this.revisionDepth,
       isPause: false,
-      pauseDurationMs: 0,
-      isSent: false
+      pauseDurationMs: 0
     });
   }
 
@@ -180,28 +177,14 @@ export class TypingObserver {
       isTyping: false,
       textLength: this.getInputValue().length,
       wordCount: 0,
-      currentTextHash: '',
       revisionDepth: this.revisionDepth,
       isPause: true,
-      pauseDurationMs: pauseDuration,
-      isSent: false
+      pauseDurationMs: pauseDuration
     });
   }
 
   private publish(snapshot: TypingSnapshot): void {
     const events = translateTypingSnapshot(snapshot);
     events.forEach(e => this.eventBus.publish(e.type, e as any));
-  }
-
-  private cyrb53(str: string, seed = 0): number {
-    let h1 = 0xdeadbeef ^ seed, h2 = 0x41c6ce57 ^ seed;
-    for (let i = 0, ch; i < str.length; i++) {
-      ch = str.charCodeAt(i);
-      h1 = Math.imul(h1 ^ ch, 2654435761);
-      h2 = Math.imul(h2 ^ ch, 1597334677);
-    }
-    h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
-    h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
-    return 4294967296 * (2097151 & h2) + (h1 >>> 0);
   }
 }

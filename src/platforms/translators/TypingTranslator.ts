@@ -8,13 +8,10 @@ export interface TypingSnapshot {
   isTyping: boolean;
   textLength: number;
   wordCount: number;
-  currentTextHash: string;
   revisionDepth: number;
   
   isPause: boolean;
   pauseDurationMs: number;
-
-  isSent: boolean;
 }
 
 /**
@@ -34,26 +31,11 @@ export function translateTypingSnapshot(snapshot: TypingSnapshot): DomainEvent<a
       {
         textLength: snapshot.textLength,
         wordCount: snapshot.wordCount,
-        currentTextHash: snapshot.currentTextHash,
         revisionDepth: snapshot.revisionDepth
       }
     ));
   }
 
-  if (snapshot.isSent) {
-    events.push(createDomainEvent(
-      PromptEvents.SENT,
-      snapshot.sessionId,
-      'perception.typing',
-      {
-        promptHash: snapshot.currentTextHash,
-        textLength: snapshot.textLength,
-        wordCount: snapshot.wordCount,
-        wasEnriched: false
-      }
-    ));
-  }
-  
   if (snapshot.isPause) {
     events.push(createDomainEvent(
       CognitiveEvents.PAUSE_DETECTED,

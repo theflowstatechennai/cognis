@@ -42,7 +42,7 @@ export async function runHardeningTests(): Promise<void> {
     // 1. Valid FSM Transitions
     // ---------------------------------------------------------
     eventBus.publish(SessionEvents.STARTED, createDomainEvent(SessionEvents.STARTED, sessionId, 'test', { platform: 'test' }));
-    eventBus.publish(PromptEvents.TYPED, createDomainEvent(PromptEvents.TYPED, sessionId, 'test', { textLength: 10, wordCount: 2, currentTextHash: 'hash1', revisionDepth: 0 }));
+    eventBus.publish(PromptEvents.TYPED, createDomainEvent(PromptEvents.TYPED, sessionId, 'test', { textLength: 10, wordCount: 2, revisionDepth: 0 }));
     eventBus.publish(PromptEvents.SENT, createDomainEvent(PromptEvents.SENT, sessionId, 'test', { promptHash: 'hash1', textLength: 10, wordCount: 2, wasEnriched: false }));
     eventBus.publish(ResponseEvents.STARTED, createDomainEvent(ResponseEvents.STARTED, sessionId, 'test', { promptHash: 'hash1' }));
     eventBus.publish(ResponseEvents.CHUNK, createDomainEvent(ResponseEvents.CHUNK, sessionId, 'test', { chunkLength: 5, totalLength: 5 }));
@@ -106,6 +106,7 @@ export async function runHardeningTests(): Promise<void> {
         if (!listeners[evt]) listeners[evt] = [];
         listeners[evt].push(cb);
       },
+      getAttribute: () => null,
       click: () => {}
     };
     const originalDocument = (globalThis as any).document;

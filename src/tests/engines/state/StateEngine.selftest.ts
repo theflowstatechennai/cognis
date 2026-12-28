@@ -78,7 +78,7 @@ export async function runStateEngineTests(): Promise<{ passed: number; failed: n
       PromptEvents.TYPED,
       sessionId,
       'test',
-      { textLength: textLen, wordCount: words, currentTextHash: `hash-${i}`, revisionDepth: 0 },
+      { textLength: textLen, wordCount: words, revisionDepth: 0 },
       { clock, idFactory }
     ));
   }
@@ -98,7 +98,7 @@ export async function runStateEngineTests(): Promise<{ passed: number; failed: n
       PromptEvents.TYPED,
       sessionId,
       'test',
-      { textLength: textLen, wordCount: words, currentTextHash: `burst-${i}`, revisionDepth: 0 },
+      { textLength: textLen, wordCount: words, revisionDepth: 0 },
       { clock, idFactory }
     ));
   }
@@ -124,7 +124,7 @@ export async function runStateEngineTests(): Promise<{ passed: number; failed: n
       PromptEvents.TYPED,
       sessionId,
       'test',
-      { textLength: textLen, wordCount: words, currentTextHash: `slow-${i}`, revisionDepth: revisions },
+      { textLength: textLen, wordCount: words, revisionDepth: revisions },
       { clock, idFactory }
     ));
   }

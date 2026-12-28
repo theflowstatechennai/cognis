@@ -96,7 +96,6 @@ class MockTestHarness {
     this.bus.publish(PromptEvents.TYPED, createDomainEvent(PromptEvents.TYPED, mockSessionId, 'test', {
       textLength: 5,
       wordCount: 1,
-      currentTextHash: 'hash',
       revisionDepth: 0
     }));
   }

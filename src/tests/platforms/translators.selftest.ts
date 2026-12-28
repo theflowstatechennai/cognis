@@ -33,11 +33,9 @@ export async function runTranslatorsTests(): Promise<void> {
     isTyping: true,
     textLength: 10,
     wordCount: 2,
-    currentTextHash: 'xxx',
     revisionDepth: 0,
     isPause: true,
-    pauseDurationMs: 2500,
-    isSent: false
+    pauseDurationMs: 2500
   };
 
   const typingEvents = translateTypingSnapshot(typingSnapshot);
@@ -47,3 +45,5 @@ export async function runTranslatorsTests(): Promise<void> {
 
   console.log('[SelfTest] Stateless Translators successfully validated.');
 }
+
+runTranslatorsTests();

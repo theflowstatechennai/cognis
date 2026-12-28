@@ -189,16 +189,12 @@ export async function runMockHarnessSelfTest(): Promise<SelfTestReport> {
     const payload = typedEvent.event.payload as {
       textLength: number;
       wordCount: number;
-      currentTextHash: string;
       revisionDepth: number;
     };
     c.eq(payload.textLength, 11, 'prompt.typed textLength is correct');
     c.eq(payload.wordCount, 2, 'prompt.typed wordCount is correct');
     c.eq(payload.revisionDepth, 2, 'prompt.typed revisionDepth is correct');
-    c.ok(
-      typeof payload.currentTextHash === 'string' && payload.currentTextHash.length > 0,
-      'prompt.typed has a non-empty hash',
-    );
+    c.ok(!('currentTextHash' in payload), 'prompt.typed carries no hash of the text');
 
     harness.endSession();
   }

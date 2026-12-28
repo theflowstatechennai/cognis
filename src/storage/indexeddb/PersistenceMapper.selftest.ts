@@ -68,11 +68,10 @@ async function runTests() {
   const expectedTyped = {
     textLength: 10,
     wordCount: 2,
-    currentTextHash: 'hash123',
     revisionDepth: 1
   };
   const mappedMaliciousTyped = mapper.sanitize(maliciousTyped);
-  assertEqual(mappedMaliciousTyped.payload, expectedTyped, 'Raw text fields are stripped from prompt.typed');
+  assertEqual(mappedMaliciousTyped.payload, expectedTyped, 'Raw text and per-keystroke hashes are stripped from prompt.typed');
 
   // Test 6: response.chunk cannot persist chunkText
   const maliciousChunk = mockEvent(ResponseEvents.CHUNK, {

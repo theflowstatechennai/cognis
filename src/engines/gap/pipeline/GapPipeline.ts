@@ -125,7 +125,6 @@ export class GapPipeline {
       createDomainEvent("prompt.typed", this.sessionId, PIPELINE_SOURCE, {
         textLength: input.text.length,
         wordCount: countWords(input.text),
-        currentTextHash: `len:${input.text.length}`,
         revisionDepth: input.revisionDepth ?? 0,
       }),
     );
