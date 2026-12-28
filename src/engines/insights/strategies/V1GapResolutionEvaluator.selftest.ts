@@ -5,6 +5,7 @@
  * real Date.now() timing, so results never depend on when the test runs.
  * Exits 0 on all pass, 1 on any failure -- CI-ready.
  */
+import { getDimensionLabel } from '../../../core/config/think-through-questions-loader';
 import { V1GapResolutionEvaluator } from './V1GapResolutionEvaluator';
 import { ReasoningContext } from '../interfaces';
 
@@ -94,7 +95,7 @@ function makeContext(history: Record<string, number[]>): ReasoningContext {
   const candidates = new V1GapResolutionEvaluator().execute(context);
   const c = candidates.find((x) => x.metadata.gapType === 'audience');
   assert(c !== undefined, 'produces a candidate for a dense, unresolved gap type');
-  assert(c?.title === 'Chronic gap: audience', 'title reflects chronic framing');
+  assert(c?.title === 'Often missing: Audience', 'title reflects chronic framing');
   assert(c?.domain === 'Gap', 'domain is Gap');
   assert((c?.evidenceCount ?? 0) === 8, 'evidenceCount matches recent occurrence count');
 }
@@ -144,7 +145,7 @@ function makeContext(history: Record<string, number[]>): ReasoningContext {
   const candidates = new V1GapResolutionEvaluator().execute(context);
   const c = candidates.find((x) => x.metadata.gapType === 'mechanism');
   assert(c !== undefined, 'produces a candidate for a clearly improving gap type');
-  assert(c?.title === 'Improving gap: mechanism', 'title reflects improving framing, not chronic');
+  assert(c?.title === 'Missing less often: ' + getDimensionLabel('mechanism'), 'title reflects improving framing, not chronic');
 }
 
 // --- Test 6: sparse-but-consistent evidence, neither chronic nor improving -> no candidate ---

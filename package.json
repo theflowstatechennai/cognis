@@ -16,12 +16,10 @@
     "node": ">=22.13.0"
   },
   "scripts": {
+    "web": "vite --config vite.web.config.ts",
     "validate:schemas": "node scripts/validate-schemas.mjs",
-    "generate:brain-maps": "npx tsx src/sidepanel/features/brain-map/utils/svg-generator.ts",
-    "verify:brain-maps": "npx tsx src/sidepanel/features/brain-map/utils/verify-assets.ts",
-    "build:brain-maps": "npm run generate:brain-maps && npm run verify:brain-maps",
     "build": "vite build",
-    "test": "npm run validate:schemas && npm run build:brain-maps",
+    "test": "npm run validate:schemas",
     "selftest": "npx tsx scripts/run-selftests.ts",
     "eval:analyzers": "npx tsx docs/benchmarks/run-analyzer-eval.ts",
     "benchmark:intelligence": "npx tsx src/tests/benchmarks/intelligence-benchmark.ts"
@@ -35,6 +33,7 @@
     "@types/react-dom": "^19.2.3",
     "@vitejs/plugin-react": "^6.0.5",
     "ajv": "^8.20.0",
+    "fake-indexeddb": "^6.2.9",
     "jsdom": "^29.1.1",
     "tsx": "^4.23.15",
     "typescript": "^6.0.3",
@@ -42,7 +41,6 @@
   },
   "dependencies": {
     "react": "^19.2.8",
-    "react-dom": "^19.2.8",
-    "recharts": "^3.10.1"
+    "react-dom": "^19.2.8"
   }
 }

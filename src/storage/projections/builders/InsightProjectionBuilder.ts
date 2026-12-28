@@ -48,12 +48,8 @@ export class InsightProjectionBuilder implements ProjectionBuilder {
         generatedAt: event.timestamp
       };
 
-      // Ensure we don't duplicate insights by ID (idempotency)
-      const exists = currentModel.insights.some(i => i.id === newInsight.id);
-      
-      const newInsights = exists
-        ? currentModel.insights
-        : [...currentModel.insights, newInsight];
+      // One entry per insight: a later version replaces the earlier one.
+      const newInsights = [...currentModel.insights.filter(i => i.id !== newInsight.id), newInsight];
 
       return {
         ...currentModel,

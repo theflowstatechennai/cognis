@@ -4,26 +4,28 @@
     "enableCaching": true
   },
   "layers": {
-    "identity": {
-      "defaultPriority": 20,
-      "template": "### User Identity Context\n- The user prefers explicit, step-by-step reasoning.\n- Tone should be professional but highly concise."
-    },
-    "taskFrame": {
-      "defaultPriority": 40,
-      "template": "### Current Task Frame\n- Analyzing technical architecture and identifying foundational gaps."
+    "constraints": {
+      "defaultPriority": 90,
+      "template": "If something important is missing from my request, or you are not sure, say so instead of guessing."
     },
     "gapResolution": {
       "defaultPriority": 60,
-      "targetGaps": ["mechanism", "second_order"],
-      "template": "### Cognitive Guidance\n- The user paused frequently while constructing the logic. Please ensure you clarify edge cases and complex boolean evaluations."
+      "requires": "gaps",
+      "template": "I may not have said enough about: {items}. If one of these would change your answer, tell me what you assumed."
     },
     "outputStructure": {
       "defaultPriority": 50,
-      "template": "### Output Structure\n- Use markdown format.\n- Present comparisons in a table."
+      "template": "Put the answer first, then the reasoning behind it."
     },
-    "constraints": {
-      "defaultPriority": 90,
-      "template": "### Core Constraints\n- DO NOT output code blocks unless explicitly requested.\n- Focus purely on architectural principles."
+    "taskFrame": {
+      "defaultPriority": 40,
+      "requires": "task",
+      "template": "What I am working on: {items}."
+    },
+    "identity": {
+      "defaultPriority": 20,
+      "requires": "identity",
+      "template": "About me:\n{items}"
     }
   },
   "stateSuffixes": {

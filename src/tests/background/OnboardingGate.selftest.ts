@@ -36,10 +36,8 @@ async function run(): Promise<void> {
   new SessionProfileUpdater(profileRepo, { get: async (id: string) => models[id] } as any, bus, { report: (e) => { throw e; } }).start();
   new IdentityProfileWriter(profileRepo).start(bus);
 
-  let listener: any;
-  (globalThis as any).chrome = { runtime: { onMessage: { addListener: (l: any) => { listener = l; }, removeListener: () => {} } } };
-  new IdentityQueryHandler(profileRepo).register();
-  const query = () => new Promise<any>((resolve) => listener({ type: 'QUERY_IDENTITY_PROFILE' }, {}, resolve));
+  const handler = new IdentityQueryHandler(profileRepo);
+  const query = () => handler.handleQueryIdentityProfile();
 
   const submittedAt = Date.now() - 1000;
   bus.publish(SessionEvents.ENDED, createDomainEvent(SessionEvents.ENDED, toSessionId('s1'), 'test', { reason: 'navigation' }));

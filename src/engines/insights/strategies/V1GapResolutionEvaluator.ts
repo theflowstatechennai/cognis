@@ -1,6 +1,7 @@
 import { InsightStrategy, ReasoningContext } from '../interfaces';
 import { TaxonomyDomain, InsightCandidate } from '../../../core/types/insight.types';
 import { GapType } from '../../../core/types/gap.types';
+import { getDimensionLabel } from '../../../core/config/think-through-questions-loader';
 import { ConfidenceCalculator } from '../ConfidenceCalculator';
 import { ALL_GAP_TYPES, buildGapMarker, buildResolutionMarker } from './gapEventMarkers';
 
@@ -98,10 +99,10 @@ export class V1GapResolutionEvaluator implements InsightStrategy {
           context.now,
         );
         return {
-          id: crypto.randomUUID(),
+          id: `gap-chronic:${gapType}`,
           domain: 'Gap',
-          title: `Chronic gap: ${gapType}`,
-          summary: `You have consistently under-specified ${gapType} in recent prompts, with limited evidence of resolution.`,
+          title: `Often missing: ${getDimensionLabel(gapType)}`,
+          summary: `This keeps coming up in your prompts, and you have thought through few of the questions about it.`,
           confidence,
           evidenceCount: recent.length,
           metadata: {
@@ -132,10 +133,10 @@ export class V1GapResolutionEvaluator implements InsightStrategy {
           context.now,
         );
         return {
-          id: crypto.randomUUID(),
+          id: `gap-improving:${gapType}`,
           domain: 'Gap',
-          title: `Improving gap: ${gapType}`,
-          summary: `Your prompts have shown a meaningful reduction in ${gapType} gaps compared to your earlier history.`,
+          title: `Missing less often: ${getDimensionLabel(gapType)}`,
+          summary: `This used to come up in your prompts a lot more than it has in the last ${LOOKBACK_DAYS} days.`,
           confidence,
           evidenceCount: earlierCount,
           metadata: {

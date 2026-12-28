@@ -26,3 +26,5 @@ export async function runReasoningContextBuilderTests(): Promise<void> {
 
   console.log('[SelfTest] ReasoningContextBuilder default fallbacks successfully validated.');
 }
+
+runReasoningContextBuilderTests().catch((err) => { console.error(err); process.exit(1); });

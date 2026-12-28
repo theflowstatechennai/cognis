@@ -47,7 +47,7 @@ export async function runEnrichmentEngineTests(): Promise<{ passed: number; fail
   const c = new Checker();
   const engine = new EnrichmentEngine();
 
-  const universalLayers = ['identity', 'taskFrame', 'outputStructure', 'constraints'];
+  const universalLayers = ['outputStructure', 'constraints'];
 
   // Test 1: No gap detected -> Only universal layers
   let result = engine.enrich(createInput([]));
@@ -68,6 +68,15 @@ export async function runEnrichmentEngineTests(): Promise<{ passed: number; fail
     const { enrichedPrompt } = engine.enrich(createInput(['mechanism'], state));
     c.ok(!/PENDING|TODO|PLACEHOLDER/i.test(enrichedPrompt), `no placeholder marker reaches the prompt (${state})`);
   }
+
+  // The user's name is on every one of these lines, so nothing may be made up.
+  const plain = engine.enrich(createInput([])).enrichedPrompt;
+  c.ok(!/About me|working on|code blocks|architect|professional/i.test(plain), 'with nothing known, nothing is claimed about the user or the task');
+  c.ok(plain.endsWith('test prompt'), "the user's own words come last, unchanged");
+  const task = engine.enrich({ ...createInput(['audience', 'second_order']), taskName: 'Writing — Technical', prompt: 'a $& b' });
+  c.ok(task.enrichedPrompt.includes('What I am working on: Writing — Technical.'), 'the named task is used');
+  c.ok(task.enrichedPrompt.includes('said enough about: audience, '), 'the gaps that were found are named');
+  c.ok(task.enrichedPrompt.endsWith('a $& b'), 'special characters in the prompt survive');
 
   // Test 5: Identity profile injection
   const inputWithIdentity = createInput([]);

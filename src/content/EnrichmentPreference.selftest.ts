@@ -27,7 +27,7 @@ async function run(): Promise<void> {
 
   const bus = new EventBus({ report: () => {} });
   const engine = new EnrichmentEngine();
-  const enricher = new ContentScriptEnricher(bus, engine, 1500, undefined, undefined, () => tab.isEnabled());
+  const enricher = new ContentScriptEnricher(bus, engine, 1500, () => tab.isEnabled());
   eq(new ContentScriptEnricher(bus, engine, 1500).isEnabled(), false, 'an enricher with no setting wired is off');
 
   await panel.setEnabled(true);

@@ -19,7 +19,12 @@ import { PromptEnricher } from '../interfaces/PromptEnricher';
 export class PlatformManager {
   private activeAdapter: PlatformAdapter | null = null;
   private currentSessionId: SessionId | null = null;
-  private isVisible = true;
+  private url = '';
+  /** True when this page started the session itself, so closing the page ends it. */
+  private ownsSession = false;
+  /** True while the user has paused the session from the panel. */
+  private suspended = false;
+  private hiddenAt: number | null = null;
 
   private boundOnVisibilityChange = this.onVisibilityChange.bind(this);
   private boundOnBeforeUnload = this.onBeforeUnload.bind(this);
@@ -38,6 +43,7 @@ export class PlatformManager {
       this.endObservation();
     }
 
+    this.url = currentUrl;
     this.activeAdapter = this.createAdapterForUrl(currentUrl);
 
     if (!this.activeAdapter) {
@@ -55,8 +61,13 @@ export class PlatformManager {
     }
 
     if (this.currentSessionId) {
-      console.warn('[PlatformManager] Observation already active for session:', this.currentSessionId);
-      return;
+      if (!sessionId || sessionId === this.currentSessionId) return;
+      // The user started a named session in the panel: this page follows it. One page never
+      // records under one id while the panel shows another.
+      const previous = this.currentSessionId;
+      const owned = this.ownsSession;
+      this.endObservation();
+      if (owned) this.publishEnded(previous, 'navigation');
     }
 
     let actualSessionId = sessionId;
@@ -64,7 +75,7 @@ export class PlatformManager {
 
     if (!actualSessionId) {
       actualSessionId = toSessionId(crypto.randomUUID());
-      const platform = this.getPlatformName(window.location.href);
+      const platform = this.getPlatformName(this.url);
 
       generatedEvent = createDomainEvent(
         SessionEvents.STARTED,
@@ -76,6 +87,7 @@ export class PlatformManager {
 
     // Set state before publishing to prevent reentrancy loops from synchronous listeners
     this.currentSessionId = actualSessionId;
+    this.ownsSession = generatedEvent !== null;
 
     if (generatedEvent) {
       this.eventBus.publish(SessionEvents.STARTED, generatedEvent);
@@ -101,22 +113,43 @@ export class PlatformManager {
     window.removeEventListener('beforeunload', this.boundOnBeforeUnload);
 
     this.currentSessionId = null;
+    this.ownsSession = false;
+    this.suspended = false;
+    this.hiddenAt = null;
+  }
+
+  public getSessionId(): SessionId | null {
+    return this.currentSessionId;
+  }
+
+  /** The user paused the session: stop observing the page, keep the session. */
+  public suspend(): void {
+    if (!this.currentSessionId || this.suspended) return;
+    this.suspended = true;
+    this.activeAdapter?.stop();
+  }
+
+  public resume(): void {
+    if (!this.currentSessionId || !this.suspended) return;
+    this.suspended = false;
+    this.activeAdapter?.start(this.currentSessionId);
   }
 
   private onVisibilityChange(): void {
-    const isNowVisible = document.visibilityState === 'visible';
-    if (!this.currentSessionId) return;
+    if (!this.currentSessionId || this.suspended) return;
 
-    if (isNowVisible && !this.isVisible) {
-      this.isVisible = true;
+    if (document.visibilityState === 'visible') {
+      if (this.hiddenAt === null) return;
+      const pauseDurationMs = Math.max(0, Date.now() - this.hiddenAt);
+      this.hiddenAt = null;
       this.eventBus.publish(SessionEvents.RESUMED, createDomainEvent(
         SessionEvents.RESUMED,
         this.currentSessionId,
         'perception.lifecycle',
-        { pauseDurationMs: 0 }
+        { pauseDurationMs }
       ));
-    } else if (!isNowVisible && this.isVisible) {
-      this.isVisible = false;
+    } else if (this.hiddenAt === null) {
+      this.hiddenAt = Date.now();
       this.eventBus.publish(SessionEvents.PAUSED, createDomainEvent(
         SessionEvents.PAUSED,
         this.currentSessionId,
@@ -127,25 +160,30 @@ export class PlatformManager {
   }
 
   private onBeforeUnload(): void {
-    if (this.currentSessionId) {
-      this.eventBus.publish(SessionEvents.ENDED, createDomainEvent(
-        SessionEvents.ENDED,
-        this.currentSessionId,
-        'perception.lifecycle',
-        { reason: 'navigation' }
-      ));
+    // A session the user named in the panel outlives a reload of the page.
+    if (this.currentSessionId && this.ownsSession) {
+      this.publishEnded(this.currentSessionId, 'navigation');
     }
+  }
+
+  private publishEnded(sessionId: SessionId, reason: 'navigation'): void {
+    this.eventBus.publish(SessionEvents.ENDED, createDomainEvent(
+      SessionEvents.ENDED,
+      sessionId,
+      'perception.lifecycle',
+      { reason }
+    ));
   }
 
   private createAdapterForUrl(url: string): PlatformAdapter | null {
     if (url.includes('chatgpt.com')) {
-      return new ChatGPTAdapter(this.eventBus, this.gapEngine, this.promptEnricher);
+      return new ChatGPTAdapter(this.eventBus, this.gapEngine, this.promptEnricher, () => this.url);
     }
     if (url.includes('claude.ai')) {
-      return new ClaudeAdapter(this.eventBus, this.gapEngine, this.promptEnricher);
+      return new ClaudeAdapter(this.eventBus, this.gapEngine, this.promptEnricher, () => this.url);
     }
     if (url.includes('gemini.google.com')) {
-      return new GeminiAdapter(this.eventBus, this.gapEngine, this.promptEnricher);
+      return new GeminiAdapter(this.eventBus, this.gapEngine, this.promptEnricher, () => this.url);
     }
     return null;
   }

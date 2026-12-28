@@ -50,59 +50,65 @@ export interface QueryActiveSessionResponse {
 }
 
 // ---------------------------------------------------------------------------
-// Progress Query
+// Query — QUERY_THINKING_RECORD
 // ---------------------------------------------------------------------------
 
-/**
- * Response metrics exposed to the progress feature.
- *
- * The underlying ResponseMetricsProjectionBuilder stores absolute sums.
- * The query layer converts those sums into session-level averages so that
- * consumers do not need to know about the projection implementation.
- */
-export interface ProgressSessionResponseMetrics {
-    readonly totalResponses: number;
-    readonly averageQuality: number | null;
-    readonly averageReasoning: number | null;
-    readonly averageStructure: number | null;
+/** What came up, and what the user did about it, for one gap type in one session. */
+export interface ThinkingRecordGap {
+    /** The gap was detected at least once. Presence, not a count: one prompt is re-read at every pause. */
+    readonly cameUp: boolean;
+    readonly asked: number;
+    readonly answered: number;
 }
 
-/**
- * Historical session data required by the progress feature.
- *
- * `sessionNumber` is assigned by the query layer after chronological
- * ordering. It is intentionally not taken from SessionRecord, because
- * the persistent session projections are the authoritative historical source.
- */
-export interface ProgressSession {
-    readonly sessionNumber: number;
+export interface ThinkingRecordSession {
     readonly sessionId: string;
     readonly taskId: string | null;
     readonly platform: string;
-
     readonly startTime: number;
-    readonly endTime?: number;
-    readonly durationMs?: number;
-
-    readonly responseMetrics: ProgressSessionResponseMetrics;
+    /** Null while the session is still running. */
+    readonly endTime: number | null;
+    readonly durationMs: number;
+    readonly promptCount: number;
+    readonly questionsAsked: number;
+    readonly questionsAnswered: number;
+    readonly gaps: Partial<Record<GapType, ThinkingRecordGap>>;
 }
 
-/**
- * Request: retrieves completed sessions for a specific task.
- *
- * The background resolves this from the persistent session and response
- * metrics read models.
- */
-export interface QueryProgressRequest {
-    readonly type: 'QUERY_PROGRESS';
-    readonly taskId: string;
+export interface QueryThinkingRecordRequest {
+    readonly type: 'QUERY_THINKING_RECORD';
 }
 
-/**
- * Response returned by the background progress query handler.
- */
-export interface QueryProgressResponse {
-    readonly sessions: readonly ProgressSession[];
+/** Built only from the user's own sessions. Never from the quality of the AI's answers. */
+export interface QueryThinkingRecordResponse {
+    /** Oldest first. Sessions in which nothing happened are left out. */
+    readonly sessions: readonly ThinkingRecordSession[];
+    readonly error?: string;
+}
+
+// ---------------------------------------------------------------------------
+// The user's own data — DATA_EXPORT, DATA_CLEAR
+// ---------------------------------------------------------------------------
+
+export interface DataExportRequest {
+    readonly type: 'DATA_EXPORT';
+}
+
+export interface DataExportResponse {
+    readonly data: {
+        readonly exportedAt: number;
+        /** Store name to its records, exactly as stored. */
+        readonly stores: Readonly<Record<string, readonly unknown[]>>;
+    } | null;
+    readonly error?: string;
+}
+
+export interface DataClearRequest {
+    readonly type: 'DATA_CLEAR';
+}
+
+export interface DataClearResponse {
+    readonly cleared: boolean;
     readonly error?: string;
 }
 
@@ -185,9 +191,32 @@ export interface QueryThinkThroughSessionResponse {
  */
 export type BackgroundQueryRequest =
     | QueryActiveSessionRequest
-    | QueryProgressRequest
+    | QueryThinkingRecordRequest
+    | DataExportRequest
+    | DataClearRequest
     | QuerySessionInsightsRequest
     | QueryIdentityProfileRequest
     | QueryAdaptationStateRequest
     | QuerySessionGapsRequest
     | QueryThinkThroughSessionRequest;
+
+/** Every request the background answers, with the shape of its answer. */
+export interface BackgroundQueryMap {
+    QUERY_ACTIVE_SESSION: [QueryActiveSessionRequest, QueryActiveSessionResponse];
+    QUERY_THINKING_RECORD: [QueryThinkingRecordRequest, QueryThinkingRecordResponse];
+    QUERY_SESSION_INSIGHTS: [QuerySessionInsightsRequest, QuerySessionInsightsResponse];
+    QUERY_IDENTITY_PROFILE: [QueryIdentityProfileRequest, QueryIdentityProfileResponse];
+    QUERY_ADAPTATION_STATE: [QueryAdaptationStateRequest, QueryAdaptationStateResponse];
+    QUERY_SESSION_GAPS: [QuerySessionGapsRequest, QuerySessionGapsResponse];
+    QUERY_THINKTHROUGH_SESSION: [QueryThinkThroughSessionRequest, QueryThinkThroughSessionResponse];
+    DATA_EXPORT: [DataExportRequest, DataExportResponse];
+    DATA_CLEAR: [DataClearRequest, DataClearResponse];
+}
+
+/**
+ * One way to ask the background something. The extension sends it over Chrome messaging;
+ * the web preview calls the same background services in the page.
+ */
+export interface BackgroundQueries {
+    query<K extends keyof BackgroundQueryMap>(request: BackgroundQueryMap[K][0] & { readonly type: K }): Promise<BackgroundQueryMap[K][1]>;
+}

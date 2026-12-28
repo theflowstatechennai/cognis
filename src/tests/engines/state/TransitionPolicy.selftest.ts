@@ -27,6 +27,7 @@ export function runTransitionPolicyTests(): void {
   };
 
   const policy = new TransitionPolicy(rules);
+  policy.reset('stretch');
   const now = 5000;
 
   // 1. Initial identical state (stretch) -> no-op
@@ -46,3 +47,5 @@ export function runTransitionPolicyTests(): void {
   
   console.log('[SelfTest] TransitionPolicy hysteresis and cooldowns validated.');
 }
+
+runTransitionPolicyTests();

@@ -2,7 +2,13 @@
   "manifest_version": 3,
   "name": "Cognis",
   "version": "0.1.0",
-  "description": "Cognitive Observation Engine",
+  "description": "Asks what your prompt is missing, so you keep thinking while you use AI. Works on ChatGPT and Claude, and stays on your device.",
+  "icons": {
+    "16": "src/assets/icons/16.png",
+    "32": "src/assets/icons/32.png",
+    "48": "src/assets/icons/48.png",
+    "128": "src/assets/icons/128.png"
+  },
   "permissions": [
     "sidePanel",
     "storage",
@@ -24,12 +30,6 @@
     {
       "matches": ["*://chatgpt.com/*", "*://claude.ai/*"],
       "js": ["src/content/content-script.ts"]
-    }
-  ],
-  "web_accessible_resources": [
-    {
-      "resources": ["src/runtime/mock/index.html"],
-      "matches": ["<all_urls>"]
     }
   ]
 }

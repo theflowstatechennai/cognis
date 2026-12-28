@@ -4,6 +4,8 @@ import { StateLabel } from '../types/state.types';
 
 export interface EnrichmentInput {
   identityProfile: IdentityReadModel | null;
+  /** The task the user named for this session, if they named one. */
+  taskName?: string | null;
   gapProfile: GapProfileReadModel | null;
   currentState: StateLabel;
   ghostTextCompletions: string[];

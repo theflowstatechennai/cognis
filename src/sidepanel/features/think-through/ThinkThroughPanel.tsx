@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useRef } from "react";
 import { QuestionCard } from "./components/QuestionCard";
-import { StudyCard } from "./components/StudyCard";
 import { ViewDwellTracker } from "./ViewDwellTracker";
 import { getThinkThroughSettings } from "../../../core/config/think-through-questions-loader";
 import type { useThinkThrough } from "./useThinkThrough";
+import { Glide } from "../../ui/Glide";
 
 type ThinkThroughController = ReturnType<typeof useThinkThrough>;
 
@@ -43,40 +43,43 @@ export function ThinkThroughPanel({ controller, hasSession }: ThinkThroughPanelP
     const done = state.cards.filter((c) => c.phase === "answered");
 
     return (
-        <div className="tt-root">
-            <header className="tt-header">
-                <div>
-                    <h2 className="tt-title">Think-through</h2>
-                    <p className="tt-hint">Questions about what your task might be missing. Answer in your own words.</p>
-                </div>
-                <button
-                    className="btn-ghost"
-                    onClick={() => controller.setVisibility(!state.shown)}
-                    disabled={!hasSession}
-                    aria-pressed={state.shown}
-                >
-                    {state.shown ? "Hide questions" : "Show questions"}
-                </button>
-            </header>
+        <Glide className="stack">
+            {hasSession && (
+                <section className="think-head">
+                    <p className="note">Your answers stay in this panel and are not saved.</p>
+                    <button type="button" className="text-button" onClick={() => controller.setVisibility(!state.shown)}>
+                        {state.shown ? "Hide questions" : "Show questions"}
+                    </button>
+                </section>
+            )}
 
-            {!hasSession && <p className="tt-hint">Start a session to get questions while you write prompts.</p>}
+            {!hasSession && (
+                <section>
+                    <h1>Questions come with a session</h1>
+                    <p>Start writing in your chat, or choose a task in Now.</p>
+                </section>
+            )}
 
             {hasSession && !state.shown && (
-                <p className="tt-hint">Questions are hidden for this session. You can show them at any time.</p>
+                <section>
+                    <h1>Questions are hidden for this session</h1>
+                    <p>Cognis keeps the rest of your record as usual.</p>
+                </section>
             )}
 
             {hasSession && state.shown && state.cards.length === 0 && (
-                <p className="tt-hint">
-                    No questions right now. They appear when you pause while writing a prompt and something may be missing.
-                </p>
+                <section>
+                    <h1>No questions right now</h1>
+                    <p>They appear when you pause while writing a prompt and something may be missing.</p>
+                </section>
             )}
 
-            {state.shown && open.map((card) => (
+            {state.shown && [...open, ...done].map((card) => (
                 <QuestionCard
                     key={card.interventionId}
                     card={card}
                     insertTarget={state.insertTarget}
-                    onVisibilityChange={(id, v) => tracker.setCardVisible(id, v)}
+                    onVisibilityChange={(id, v) => { if (card.phase === "open") tracker.setCardVisible(id, v); }}
                     onAnswerChange={controller.setAnswer}
                     onSubmit={(id) => { tracker.forget(id); controller.submitAnswer(id); }}
                     onSkip={(id) => { tracker.forget(id); controller.skip(id); }}
@@ -88,36 +91,17 @@ export function ThinkThroughPanel({ controller, hasSession }: ThinkThroughPanelP
                 />
             ))}
 
-            {state.shown && done.map((card) => (
-                <QuestionCard
-                    key={card.interventionId}
-                    card={card}
-                    insertTarget={state.insertTarget}
-                    onVisibilityChange={() => undefined}
-                    onAnswerChange={controller.setAnswer}
-                    onSubmit={controller.submitAnswer}
-                    onSkip={controller.skip}
-                    onNotRelevant={controller.notRelevant}
-                    onCopy={controller.copy}
-                    onRequestInsert={controller.requestInsert}
-                    onRate={controller.rate}
-                    onClear={controller.clearCard}
-                />
-            ))}
-
             {state.insertPreview && (
-                <div className="tt-confirm" role="dialog" aria-label="Confirm adding text to your prompt">
-                    <div className="tt-study-title">Add this to your {state.insertPreview.providerLabel} prompt?</div>
-                    <p className="tt-confirm-text">{state.insertPreview.text}</p>
-                    <p className="tt-hint">It is added to the end of what you have already written. It is not sent. You press send yourself.</p>
-                    <div className="tt-actions">
-                        <button className="btn-primary" onClick={() => void controller.confirmInsert()}>Add</button>
-                        <button className="btn-ghost" onClick={controller.cancelInsert}>Cancel</button>
+                <div className="confirm" role="dialog" aria-label="Confirm adding text to your prompt">
+                    <h3>Add this to your {state.insertPreview.providerLabel} prompt?</h3>
+                    <blockquote>{state.insertPreview.text}</blockquote>
+                    <p className="note">It is added to the end of what you have already written. It is not sent. You press send yourself.</p>
+                    <div className="actions">
+                        <button type="button" className="button is-primary" onClick={() => void controller.confirmInsert()}>Add it</button>
+                        <button type="button" className="button" onClick={controller.cancelInsert}>Cancel</button>
                     </div>
                 </div>
             )}
-
-            <StudyCard />
-        </div>
+        </Glide>
     );
 }

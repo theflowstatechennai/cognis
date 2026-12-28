@@ -136,9 +136,19 @@ export async function runStateEngineTests(): Promise<{ passed: number; failed: n
     c.eq(overloadEvent.payload.previousState, 'coasting', 'Previous state correctly records previous state (coasting)');
   }
 
-  // 5. Trigger Cognitive Pause (1500 ms >= 1200 ms threshold) to transition to Stretch
-  // Advance virtualTime so overall session duration reduces calculated revisionRate below stretch threshold (< 0.3)
-  virtualTime += 600000; // 10 minutes pass without new revisions (totalRevisions = 160 over ~734s = 0.21 rev/sec < 0.3)
+  // 5. Stretch = near baseline, low deletion, long pauses. The slow, heavily revised spell is
+  // over: the user types steadily again until that is their rhythm, then stops to think.
+  virtualTime += 600000;
+  for (let i = 1; i <= 8; i++) {
+    virtualTime += 10000;
+    words += 10;
+    textLen += 50;
+    eventBus.publish(PromptEvents.TYPED, createDomainEvent(
+      PromptEvents.TYPED, sessionId, 'test',
+      { textLength: textLen, wordCount: words, revisionDepth: revisions },
+      { clock, idFactory }
+    ));
+  }
   const lastStateCountBeforePause = capturedStateChanges.length;
 
   // Emit 4 pause.detected events at 1500ms duration to sustain hysteresis approval
@@ -157,7 +167,6 @@ export async function runStateEngineTests(): Promise<{ passed: number; failed: n
   const pauseStretchEvent = capturedStateChanges[capturedStateChanges.length - 1];
   if (pauseStretchEvent) {
     c.eq(pauseStretchEvent.payload.currentState, 'stretch', 'Current state transitioned to stretch on cognitive pause');
-    c.eq(pauseStretchEvent.payload.previousState, 'overload', 'Previous state was overload');
   }
 
   // 6. Session Reset verification
@@ -169,6 +178,30 @@ export async function runStateEngineTests(): Promise<{ passed: number; failed: n
     { clock, idFactory }
   ));
 
+  // 7. A page that joins a running session (no session.started of its own) still works
+  const joined = toSessionId('joined-session');
+  const send = (w: number, len: number) => eventBus.publish(PromptEvents.TYPED, createDomainEvent(
+    PromptEvents.TYPED, joined, 'test', { textLength: len, wordCount: w, revisionDepth: 0 }, { clock, idFactory }));
+  const before = capturedStateChanges.length;
+  let jw = 0;
+  for (let i = 0; i < 6; i++) { virtualTime += 10000; send(jw += 10, jw * 5); }
+  for (let i = 0; i < 5; i++) { virtualTime += 6000; send(jw += 15, jw * 5); }
+  c.ok(capturedStateChanges.length > before && String(capturedStateChanges[capturedStateChanges.length - 1].sessionId) === 'joined-session',
+    'a session joined midway is tracked');
+
+  // 8. Realistic event rate: ten reports a second at a steady pace is not "coasting"
+  const live = toSessionId('live-session');
+  eventBus.publish(SessionEvents.STARTED, createDomainEvent(SessionEvents.STARTED, live, 'test', { platform: 't' }, { clock, idFactory }));
+  const liveStart = capturedStateChanges.length;
+  for (let ms = 0; ms < 60000; ms += 100) {
+    virtualTime += 100;
+    const chars = Math.floor(ms / 220);
+    eventBus.publish(PromptEvents.TYPED, createDomainEvent(
+      PromptEvents.TYPED, live, 'test', { textLength: chars, wordCount: Math.floor(chars / 6) + 1, revisionDepth: 0 }, { clock, idFactory }));
+  }
+  c.ok(!capturedStateChanges.slice(liveStart).some((e) => e.payload.confidence >= 0.6 && e.payload.currentState !== 'unknown'),
+    'a minute of steady typing makes no confident claim');
+
   engine.stop();
   console.log(`[SelfTest StateEngine] passed=${c.passed} failed=${c.failed}`);
   if (c.failed > 0) {
@@ -177,3 +210,7 @@ export async function runStateEngineTests(): Promise<{ passed: number; failed: n
 
   return { passed: c.passed, failed: c.failed, failures: c.failures };
 }
+
+runStateEngineTests()
+  .then(({ failed }) => process.exit(failed > 0 ? 1 : 0))
+  .catch((err) => { console.error(err); process.exit(1); });

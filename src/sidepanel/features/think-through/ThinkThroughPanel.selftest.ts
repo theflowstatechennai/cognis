@@ -3,7 +3,7 @@
  *
  * Renders the real panel (hook + components) in jsdom and clicks through it. This
  * proves the wiring and the interaction rules: answers need text, "Add to my prompt"
- * is disabled when the provider gate is closed, insertion needs a preview and a
+ * is not offered when the provider gate is closed, insertion needs a preview and a
  * second deliberate click, Cancel inserts nothing, and the hide toggle records an
  * override. It does NOT prove layout or behaviour in a real browser.
  *   npx tsx src/sidepanel/features/think-through/ThinkThroughPanel.selftest.ts
@@ -93,11 +93,7 @@ async function main(): Promise<void> {
     await t.click(t.button('Done'));
     c.ok(t.published.some((p) => p.type === 'thinkthrough.answered' && p.payload.answerLengthBucket === 'short'), 'answering publishes a length bucket');
     c.ok(!JSON.stringify(t.published).includes('Finance leads'), 'no published event contains the answer text');
-    const add = t.button('Add to my ChatGPT prompt')!;
-    c.ok(!!add && add.disabled, 'with the gate closed, Add to my prompt is disabled');
-    c.ok(t.text().includes('not enabled yet'), 'the user is told why it is unavailable and to use Copy');
-    await t.click(add);
-    c.ok(t.inserted.length === 0 && !t.text().includes('Confirm adding'), 'clicking a disabled Add does nothing');
+    c.ok(!t.button('Add to my'), 'with the gate closed, adding to the prompt is not offered');
     await t.click(t.button('Copy'));
     c.ok(t.clipboard.length === 1 && t.clipboard[0] === 'Audience: Finance leads', 'Copy works independently of the insertion gate');
     c.ok(t.published.some((p) => p.type === 'thinkthrough.added_to_prompt' && p.payload.method === 'clipboard' && p.payload.outcome === 'ok'), 'Copy is recorded as a clipboard action');
@@ -117,7 +113,7 @@ async function main(): Promise<void> {
     await t.click(t.button('Cancel'));
     c.ok(t.inserted.length === 0 && !t.text().includes('Add this to your'), 'Cancel inserts nothing and closes the preview');
     await t.click(t.button('Add to my ChatGPT prompt'));
-    await t.click(t.buttons().find((b) => b.textContent === 'Add'));
+    await t.click(t.buttons().find((b) => b.textContent === 'Add it'));
     c.ok(t.inserted.length === 1 && t.inserted[0] === 'Constraints: Budget is 5k', 'the second, deliberate click inserts exactly the previewed text');
     c.ok(t.published.some((p) => p.type === 'thinkthrough.added_to_prompt' && p.payload.method === 'insert' && p.payload.outcome === 'ok'), 'the insertion is recorded');
     c.ok(t.text().includes('Review it, then send when you'), 'the user is told to review and send themselves');

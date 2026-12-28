@@ -1,17 +1,6 @@
 /**
- * Self-test Runner
- *
- * What & why: the repo has 30+ `*.selftest.ts` files (Definition of Done:
- * every module ships a tiny self-test), but until now nothing actually ran
- * them as a set — `npm test` only validates schemas and builds brain-map
- * assets. Each selftest file already documents its own manual invocation
- * (`tsc --module commonjs ... && node ...`) and, when run, auto-executes its
- * checks and exits with code 0 (pass) or 1 (fail). This script does the same
- * thing generically for every file, via `npx tsx <file>` (the pattern already
- * used by `generate:brain-maps`/`verify:brain-maps`), without depending on
- * any file's internal export names — it just runs each file as its own
- * script and reads the process exit code, exactly as the header comments in
- * each file instruct a human to do by hand.
+ * Finds every `*.selftest.ts` under `src/`, runs each as its own script with `npx tsx`,
+ * and judges it by its exit code.
  *
  * Run: npx tsx scripts/run-selftests.ts
  */

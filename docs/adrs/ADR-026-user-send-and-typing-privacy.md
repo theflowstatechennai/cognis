@@ -20,4 +20,4 @@ An audit found that:
 ## Consequences
 - With enrichment off, no `prompt.enriched` events are produced and `wasEnriched` is false. Do not compare enriched and plain sessions across this change.
 - The hash of a sent prompt is still unsalted, so a very short prompt could be guessed from it. It cannot be rebuilt step by step.
-- The layer templates are still drafts, and their order does not yet match Constitution §7. Fix both before recommending enrichment to users.
+- The draft layer templates were replaced under [ADR-027](ADR-027-panel-redesign.md).

@@ -13,6 +13,9 @@ import { SessionEvents } from '../../core/event-bus/registry';
  * the rebuild/replay pipeline from the EventRepository.
  */
 export class ProjectionManager {
+  /** One queue per builder. See `enqueue`. */
+  private readonly queues = new Map<ProjectionBuilder, Promise<void>>();
+
   constructor(
     private readonly builders: ProjectionBuilder[],
     private readonly eventBus: EventBusContract,
@@ -27,20 +30,33 @@ export class ProjectionManager {
   public startLiveSubscriptions(): void {
     for (const builder of this.builders) {
       for (const eventType of builder.consumedEvents) {
-        this.eventBus.subscribe(eventType, async (event: DomainEvent<any>) => {
-          try {
-            await builder.handleEvent(event);
-          } catch (error) {
-            this.errorReporter.report(error, {
-              eventType: 'projection.update.failed',
-              source: `ProjectionManager[${builder.projectionId}]`
-            });
-            // Intentionally not re-throwing to isolate failure
-          }
+        this.eventBus.subscribe(eventType, (event: DomainEvent<any>) => {
+          this.enqueue(builder, event);
         });
       }
     }
     console.log('[ProjectionManager] Live subscriptions active for', this.builders.length, 'builders.');
+  }
+
+  /**
+   * Runs a builder's events strictly one after another. Builders read a model, change it
+   * and write it back; when one pause emits several `gap.detected` events in the same
+   * tick, unqueued handlers all read the same model and only the last write survives.
+   */
+  private enqueue(builder: ProjectionBuilder, event: DomainEvent<any>): void {
+    const previous = this.queues.get(builder) ?? Promise.resolve();
+    this.queues.set(builder, previous.then(() => builder.handleEvent(event)).catch((error) => {
+      // Isolate the failure: later events must still be projected.
+      this.errorReporter.report(error, {
+        eventType: 'projection.update.failed',
+        source: `ProjectionManager[${builder.projectionId}]`
+      });
+    }));
+  }
+
+  /** Resolves when every event received so far has been projected. */
+  public async idle(): Promise<void> {
+    await Promise.all(this.queues.values());
   }
 
   /**

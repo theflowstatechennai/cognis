@@ -15,12 +15,12 @@ class MockStrategy implements InsightStrategy {
   execute(context: ReasoningContext): InsightCandidate[] {
     return [
       {
-        id: crypto.randomUUID(),
+        id: 'test-insight',
         domain: 'Learning',
         title: 'Test Insight',
         summary: 'Generated from MockStrategy',
         confidence: 0.9,
-        evidenceCount: 1,
+        evidenceCount: 5,
         metadata: {}
       }
     ];
@@ -48,5 +48,10 @@ export async function runReasoningPipelineTests(): Promise<void> {
     throw new Error(`Expected 1 insight published, got ${publishedCount}`);
   }
 
+  await pipeline.execute('test-session');
+  if (publishedCount !== 1) throw new Error('The same insight was published twice in one session');
+
   console.log('[SelfTest] ReasoningPipeline synchronous strategies execution validated.');
 }
+
+runReasoningPipelineTests().catch((err) => { console.error(err); process.exit(1); });
