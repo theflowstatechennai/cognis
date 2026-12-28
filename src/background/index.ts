@@ -16,8 +16,6 @@ import {
 import { BackgroundQueryRequest } from '../core/ipc/messages';
 import { CognisDatabase } from '../storage/indexeddb/CognisDatabase';
 import { migrations } from '../storage/migrations';
-import { RetentionRepository } from '../storage/repositories/RetentionRepository';
-import { RetentionPolicy } from '../storage/retention/RetentionPolicy';
 import { ChromeLocalKeyValueStore } from '../shared/KeyValueStore';
 import { initializeRetentionScheduler } from './retention-scheduler';
 import { BackgroundServices } from './BackgroundServices';
@@ -81,11 +79,10 @@ function bootstrapBackground(): void {
     return true; // the answer is asynchronous
   });
 
+  initializeRetentionScheduler(ready);
+
   ready.then(
-    () => {
-      eventBridge.releaseInbound();
-      console.log('[Background] Bootstrap complete. Cognis is active.');
-    },
+    () => eventBridge.releaseInbound(),
     (error) => errorReporter.report(error, { eventType: 'system.bootstrap.failed', source: 'BackgroundBootstrap' })
   );
 }
@@ -108,7 +105,6 @@ async function startServices(
     loadModel: async (sessionId) => (await services.query({ type: 'QUERY_THINKTHROUGH_SESSION', sessionId })).model,
   }).start();
 
-  initializeRetentionScheduler(db, new RetentionPolicy(new RetentionRepository(db), eventBus, errorReporter));
   return services;
 }
 

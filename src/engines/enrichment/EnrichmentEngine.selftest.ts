@@ -91,6 +91,15 @@ export async function runEnrichmentEngineTests(): Promise<{ passed: number; fail
   result = engine.enrich(inputWithIdentity);
   c.ok(result.enrichedPrompt.includes('- goal: test goal'), 'Identity profile is injected');
 
+  // Constitution §7: the order is immutable.
+  const everything = engine.enrich({ ...createInput(['audience'], 'stretch'), taskName: 'Coding', identityProfile: inputWithIdentity.identityProfile });
+  c.ok(
+    everything.appliedLayers.join() === 'identity,taskFrame,gapResolution,constraints,outputStructure',
+    `layers keep the required order (got ${everything.appliedLayers.join()})`
+  );
+  const at = (text: string) => everything.enrichedPrompt.indexOf(text);
+  c.ok(at('About me') < at('What I am working on') && at('Put the answer first') < at('Flag any assumption'), 'and the text does too, state last');
+
   console.log(`[SelfTest EnrichmentEngine] passed=${c.passed} failed=${c.failed}`);
   if (c.failed > 0) {
     console.error('Failures:\n - ' + c.failures.join('\n - '));

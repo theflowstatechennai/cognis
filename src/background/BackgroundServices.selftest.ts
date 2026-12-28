@@ -67,13 +67,30 @@ async function main(): Promise<void> {
   c.equal((await services.query({ type: 'QUERY_ACTIVE_SESSION' })).session, null, 'a forgotten session is over');
   c.equal(ended.slice(-1), [{ id: 'b', reason: 'timeout', at: lastActivity }], 'and it ended when it was last used, not now');
 
+  // Retention (ADR-028)
+  const stored = async () => ((await services.query({ type: 'DATA_EXPORT' })) as { data: any }).data.stores.events as Array<{ type: string; sessionId: string }>;
+  const before = (await stored()).length;
+  for (let i = 0; i < 100; i++) { now += 100; publish('prompt.typed', 'c', { textLength: i, wordCount: 1, revisionDepth: 0 }); }
+  publish('response.chunk', 'c', { chunkIndex: 0, chunkText: 'x', chunkLength: 1 });
+  await services.idle();
+  c.equal((await stored()).length - before, 1, 'ten seconds of typing and a streaming answer add one row, not a hundred');
+  await services.applyRetention();
+  c.ok((await stored()).some((e) => e.sessionId === 'a'), 'nothing younger than 90 days is deleted');
+  const recordBefore = (await services.query({ type: 'QUERY_THINKING_RECORD' })).sessions;
+  now += 91 * 24 * 60 * 60_000;
+  await services.applyRetention();
+  const left = await stored();
+  c.ok(!left.some((e) => e.sessionId === 'a'), 'older raw events are deleted');
+  c.ok(left.some((e) => e.sessionId === 'c'), 'except where the session was never summarised');
+  c.equal((await services.query({ type: 'QUERY_THINKING_RECORD' })).sessions, recordBefore, 'and the record the user sees is unchanged');
+
   publish('identity.onboarding.completed', 'onboarding', { answer1: 'Engineer', answer2: '', answer3: '' });
   await new Promise((r) => setTimeout(r, 50));
   c.equal((await services.query({ type: 'QUERY_IDENTITY_PROFILE' })).onboarding?.answer1, 'Engineer', 'answers about the user are kept');
 
   publish('session.started', 'open', { platform: 'chatgpt' });
   const { data } = await services.query({ type: 'DATA_EXPORT' }) as { data: any };
-  c.ok(data.stores.events.length > 10 && JSON.stringify(data.stores.user_profiles).includes('Engineer'), 'the export holds everything');
+  c.ok(data.stores.events.length > 0 && JSON.stringify(data.stores.user_profiles).includes('Engineer'), 'the export holds everything');
   await services.query({ type: 'DATA_CLEAR' });
   c.equal(ended.slice(-1)[0].id, 'open', 'erasing ends the open session, so its page starts afresh');
   c.equal((await services.query({ type: 'QUERY_THINKING_RECORD' })).sessions, [], 'nothing is left in the record');

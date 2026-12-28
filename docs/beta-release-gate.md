@@ -32,7 +32,7 @@ Automated checks (`npx tsc --noEmit`, `npm test`, `npm run selftest`) pass again
 
 ## Known gaps to watch during the run
 - After updating from an older build, check `cognis_v1` is at version 6 and no `prompt.typed` event has a `currentTextHash` (ADR-026).
-- Retention is blocked (`summarizeBeforeDeletion()` returns false), so no events are ever pruned. Do not report 90-day pruning as working.
+- Raw events older than 90 days are pruned daily (ADR-028). Tested on an in-memory database, not yet on a real 90-day-old profile.
 - Open item: the enriched prompt may remain visible in the input box and thread. Brief and ADR-017 promise the user keeps seeing their original prompt.
 
 ## Think-through additions (ADR-025): manual matrix

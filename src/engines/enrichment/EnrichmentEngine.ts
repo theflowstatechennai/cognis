@@ -6,13 +6,16 @@ import { EnrichmentEngineContract, EnrichmentInput, EnrichmentOutput } from '../
 type LayerSource = 'identity' | 'task' | 'gaps';
 
 interface LayerConfig {
-  readonly defaultPriority: number;
   readonly template: string;
   readonly requires?: LayerSource;
 }
 
+/** Fixed by Constitution §7. The state suffix comes after them. */
+const LAYER_ORDER = ['identity', 'taskFrame', 'gapResolution', 'constraints', 'outputStructure'] as const;
+type LayerName = (typeof LAYER_ORDER)[number];
+
 const config = rawConfig as {
-  readonly layers: Record<string, LayerConfig>;
+  readonly layers: Record<LayerName, LayerConfig>;
   readonly stateSuffixes?: Partial<Record<string, string>>;
 };
 
@@ -24,9 +27,7 @@ const config = rawConfig as {
  * in the user's name.
  */
 export class EnrichmentEngine implements EnrichmentEngineContract {
-  private readonly layers = Object.entries(config.layers)
-    .map(([name, layer]) => ({ name, ...layer }))
-    .sort((a, b) => b.defaultPriority - a.defaultPriority);
+  private readonly layers = LAYER_ORDER.map((name) => ({ name, ...config.layers[name] }));
 
   public enrich(input: EnrichmentInput): EnrichmentOutput {
     const known: Record<LayerSource, string> = {

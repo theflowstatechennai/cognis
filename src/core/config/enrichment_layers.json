@@ -1,31 +1,22 @@
 {
-  "settings": {
-    "latencyTimeoutMs": 100,
-    "enableCaching": true
-  },
   "layers": {
-    "constraints": {
-      "defaultPriority": 90,
-      "template": "If something important is missing from my request, or you are not sure, say so instead of guessing."
-    },
-    "gapResolution": {
-      "defaultPriority": 60,
-      "requires": "gaps",
-      "template": "I may not have said enough about: {items}. If one of these would change your answer, tell me what you assumed."
-    },
-    "outputStructure": {
-      "defaultPriority": 50,
-      "template": "Put the answer first, then the reasoning behind it."
+    "identity": {
+      "requires": "identity",
+      "template": "About me:\n{items}"
     },
     "taskFrame": {
-      "defaultPriority": 40,
       "requires": "task",
       "template": "What I am working on: {items}."
     },
-    "identity": {
-      "defaultPriority": 20,
-      "requires": "identity",
-      "template": "About me:\n{items}"
+    "gapResolution": {
+      "requires": "gaps",
+      "template": "I may not have said enough about: {items}. If one of these would change your answer, tell me what you assumed."
+    },
+    "constraints": {
+      "template": "If something important is missing from my request, or you are not sure, say so instead of guessing."
+    },
+    "outputStructure": {
+      "template": "Put the answer first, then the reasoning behind it."
     }
   },
   "stateSuffixes": {

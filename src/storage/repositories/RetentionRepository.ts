@@ -17,12 +17,14 @@ export class RetentionRepository {
    * @param storeNames Array of store names to prune (e.g., 'events')
    * @param cutoff Timestamp (ms) representing the oldest allowed record.
    * @param batchSize Maximum number of total records to delete across all stores in this batch.
+   * @param mayDelete Asked with each record's session id. Records it refuses are left in place.
    * @returns A map of how many records were deleted per store in this transaction.
    */
   public async deleteOlderThan(
     storeNames: string[],
     cutoff: number,
-    batchSize: number
+    batchSize: number,
+    mayDelete: (sessionId: string) => boolean
   ): Promise<{ storeCounts: Record<string, number>; totalDeleted: number }> {
     if (batchSize <= 0) {
       throw new Error('Batch size must be > 0');
@@ -57,9 +59,11 @@ export class RetentionRepository {
           request.onsuccess = () => {
             const cursor = request.result;
             if (cursor && totalDeleted < batchSize) {
-              cursor.delete();
-              count++;
-              totalDeleted++;
+              if (mayDelete(String(cursor.value.sessionId))) {
+                cursor.delete();
+                count++;
+                totalDeleted++;
+              }
               cursor.continue();
             } else {
               resolve(count);

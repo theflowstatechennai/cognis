@@ -40,7 +40,7 @@ Cognis runs in the browser's side panel, next to ChatGPT and Claude.
 
 **Honest about what it knows.** Your pace is an estimate from typing rhythm, and the brain regions are what is expected for a kind of task, the same for everyone. The panel labels both.
 
-**Yours to take or delete.** Save a copy of everything stored, or erase it, from settings. Nothing expires by itself yet.
+**Yours to take or delete.** Save a copy of everything stored, or erase it, from settings. Raw activity is deleted after 90 days; your record of each session stays until you erase it.
 
 ## Prompt enrichment
 

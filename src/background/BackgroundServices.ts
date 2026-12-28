@@ -10,6 +10,8 @@ import { EventRepository } from '../storage/repositories/EventRepository';
 import { ReadModelRepository } from '../storage/repositories/ReadModelRepository';
 import { ProfileRepository } from '../storage/repositories/ProfileRepository';
 import { UserDataRepository } from '../storage/repositories/UserDataRepository';
+import { RetentionRepository } from '../storage/repositories/RetentionRepository';
+import { RetentionPolicy } from '../storage/retention/RetentionPolicy';
 import { ProjectionManager } from '../storage/projections/ProjectionManager';
 import { SessionProjectionBuilder, SessionReadModel } from '../storage/projections/builders/SessionProjectionBuilder';
 import { GapProfileProjectionBuilder } from '../storage/projections/builders/GapProfileProjectionBuilder';
@@ -57,6 +59,7 @@ export class BackgroundServices implements BackgroundQueries {
   private readonly profiles: ProfileRepository;
   private readonly userData: UserDataRepository;
   private readonly projections: ProjectionManager;
+  private readonly retention: RetentionPolicy;
   private readonly handlers: Handlers;
 
   constructor(private readonly deps: BackgroundServicesDeps) {
@@ -92,6 +95,7 @@ export class BackgroundServices implements BackgroundQueries {
     new SessionProfileUpdater(this.profiles, this.readModels, eventBus, errorReporter, () => this.projections.idle()).start();
     new IdentityProfileWriter(this.profiles).start(eventBus);
 
+    this.retention = new RetentionPolicy(new RetentionRepository(db), this.readModels, eventBus, errorReporter, this.now);
     this.handlers = this.createHandlers();
   }
 
@@ -105,6 +109,12 @@ export class BackgroundServices implements BackgroundQueries {
 
   public idle(): Promise<void> {
     return this.projections.idle();
+  }
+
+  /** Deletes raw events past their time (ADR-028). Meant to be called about once a day. */
+  public async applyRetention(): Promise<void> {
+    await this.endStaleSessions();
+    await this.retention.execute();
   }
 
   private createHandlers(): Handlers {

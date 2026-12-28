@@ -4,7 +4,8 @@
  * Bridges the synchronous EventBus to the asynchronous Event Store.
  * 
  * Architectural Responsibilities:
- * - Subscribes to EVERY domain event defined in the registry.
+ * - Subscribes to every domain event defined in the registry, and thins out the ones that
+ *   arrive many times a second (ADR-028).
  * - Forwards events to the EventRepository for persistence.
  * - Handles persistence asynchronously (fire-and-forget) to ensure
  *   the <5ms EventBus dispatch latency budget is maintained.
@@ -36,7 +37,12 @@ export interface ErrorReporter {
   report(error: Error, context?: Record<string, unknown>): void;
 }
 
+/** `prompt.typed` arrives up to ten times a second. One in this many ms is enough history. */
+const TYPED_INTERVAL_MS = 10_000;
+
 export class EventStoreSubscriber {
+  private readonly lastTypedAt = new Map<string, number>();
+
   constructor(
     private readonly eventBus: EventBusContract,
     private readonly eventRepository: EventStoreContract,
@@ -75,6 +81,8 @@ export class EventStoreSubscriber {
    * asynchronously in the background. This is a critical architectural invariant.
    */
   private handleEvent = (event: DomainEvent<any>): void => {
+    if (!this.isWorthStoring(event)) return;
+
     // Persistence Mapping (Sanitization) - ADR-019
     // Strip transport-only fields before appending to the EventStore.
     const persistenceDto: PersistenceEventV1DTO = this.mapper.sanitize(event);
@@ -93,4 +101,18 @@ export class EventStoreSubscriber {
       );
     });
   };
+
+  /**
+   * A chunk is one frame of a streaming answer; without its text (ADR-019) it says nothing
+   * that `response.completed` does not. Engines and projections still see every event live.
+   */
+  private isWorthStoring(event: DomainEvent<any>): boolean {
+    if (event.type === ResponseEvents.CHUNK) return false;
+    if (event.type === SessionEvents.ENDED) this.lastTypedAt.delete(event.sessionId);
+    if (event.type !== PromptEvents.TYPED) return true;
+    const last = this.lastTypedAt.get(event.sessionId);
+    if (last !== undefined && event.timestamp - last < TYPED_INTERVAL_MS) return false;
+    this.lastTypedAt.set(event.sessionId, event.timestamp);
+    return true;
+  }
 }

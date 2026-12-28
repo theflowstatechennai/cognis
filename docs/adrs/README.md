@@ -16,6 +16,7 @@ The Constitution (`../COGNIS_ENGINEERING_CONSTITUTION.md`) outranks every ADR. A
 | [025](ADR-025-think-through-side-panel.md) | Think-through: gap suggestions move to the side panel | 2026-10 | Surface A/B |
 | [026](ADR-026-user-send-and-typing-privacy.md) | Prompt enrichment is opt-in; typing carries no text hash | 2026-12 | Platforms / privacy |
 | [027](ADR-027-panel-redesign.md) | Panel redesign: only real data; web preview replaces the mock runtime | 2026-12 | Surface B |
+| [028](ADR-028-bounded-event-history.md) | Raw events kept 90 days; read models are the summary | 2026-12 | Storage |
 
 ADR-003 and ADR-004 have no surviving source file. ADR-006 to ADR-018 were written inline in the archived implementation plans:
 

@@ -3,23 +3,6 @@
   "title": "EnrichmentLayersConfig",
   "type": "object",
   "properties": {
-    "settings": {
-      "type": "object",
-      "properties": {
-        "latencyTimeoutMs": {
-          "type": "integer",
-          "default": 100
-        },
-        "enableCaching": {
-          "type": "boolean",
-          "default": true
-        }
-      },
-      "required": [
-        "latencyTimeoutMs",
-        "enableCaching"
-      ]
-    },
     "layers": {
       "type": "object",
       "properties": {
@@ -46,29 +29,44 @@
         "outputStructure",
         "constraints"
       ]
+    },
+    "stateSuffixes": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      },
+      "required": [
+        "stretch",
+        "coasting",
+        "overload",
+        "unknown"
+      ]
     }
   },
   "definitions": {
     "LayerConfig": {
       "type": "object",
       "properties": {
-        "defaultPriority": {
-          "type": "integer",
-          "minimum": 0,
-          "maximum": 100
-        },
         "template": {
           "type": "string"
         },
         "requires": {
-          "enum": ["identity", "task", "gaps"],
+          "enum": [
+            "identity",
+            "task",
+            "gaps"
+          ],
           "description": "Leave the layer out unless this is known. {items} in the template is replaced by it."
         }
       },
       "required": [
-        "defaultPriority",
         "template"
-      ]
+      ],
+      "additionalProperties": false
     }
-  }
+  },
+  "required": [
+    "layers",
+    "stateSuffixes"
+  ]
 }
