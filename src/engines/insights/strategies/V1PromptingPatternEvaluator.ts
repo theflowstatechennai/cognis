@@ -109,14 +109,14 @@ export class V1PromptingPatternEvaluator implements InsightStrategy {
 
     return [
       {
-        id: crypto.randomUUID(),
+        id: 'prompting-trend',
         domain: 'Prompting',
         title: isImproving
-          ? 'Prompt specificity is improving'
-          : 'Prompt specificity is declining',
+          ? 'Fewer gaps lately'
+          : 'More gaps lately',
         summary: isImproving
-          ? `Your prompts have become approximately ${percentChange}% more specific over the last ${LOOKBACK_DAYS} days, based on a drop in detected context gaps.`
-          : `Your prompts have shown approximately ${percentChange}% more under-specification over the last ${LOOKBACK_DAYS} days, based on a rise in detected context gaps.`,
+          ? `About ${percentChange}% fewer missing pieces a day came up in your prompts over the last ${LOOKBACK_DAYS} days than before that.`
+          : `About ${percentChange}% more missing pieces a day came up in your prompts over the last ${LOOKBACK_DAYS} days than before that.`,
         confidence,
         evidenceCount: recent.length,
         metadata: {

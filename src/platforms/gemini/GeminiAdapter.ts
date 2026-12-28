@@ -33,11 +33,13 @@ export class GeminiAdapter implements PlatformAdapter {
   constructor(
     private readonly eventBus: EventBus,
     private readonly gapEngine?: GapDetectionEngine,
-    private readonly promptEnricher?: PromptEnricher
+    private readonly promptEnricher?: PromptEnricher,
+    /** The web preview runs this adapter on a local page and passes the site it imitates. */
+    private readonly getUrl: () => string = () => window.location.href
   ) {}
 
   public start(sessionId: SessionId): void {
-    const config = SelectorRegistry.resolve(window.location.href);
+    const config = SelectorRegistry.resolve(this.getUrl());
     if (!config) {
       console.warn('[GeminiAdapter] Platform configuration not found for URL.');
       return;

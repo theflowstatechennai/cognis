@@ -12,6 +12,21 @@ export interface BridgeEnvelope {
   event: DomainEvent<any>;
 }
 
+export type BridgeStatus = 'connected' | 'reconnecting' | 'disconnected';
+
+export interface ExtensionEventBridgeOptions {
+  /** Background only: which event types tabs need. Default: all bridged types. */
+  readonly forwardToTabs?: (type: EventType) => boolean;
+  /** Background only: which event types side panels need. Default: all. */
+  readonly forwardToPanels?: (type: EventType) => boolean;
+  /** Side panel only: the link to the background went down or came back. */
+  readonly onStatusChange?: (status: BridgeStatus) => void;
+}
+
+const RECONNECT_MIN_MS = 100;
+const RECONNECT_MAX_MS = 5_000;
+const MAX_UNSENT = 200;
+
 /**
  * Extension Event Bridge
  *
@@ -33,11 +48,18 @@ export class ExtensionEventBridge {
   // For persistent connections (Side Panel -> Background)
   private port: chrome.runtime.Port | null = null;
   private connectedPorts = new Set<chrome.runtime.Port>();
+  private reconnectDelayMs = RECONNECT_MIN_MS;
+  /** Panel events published while the port is down; sent as soon as it is back. */
+  private readonly unsent: BridgeEnvelope[] = [];
+
+  /** Inbound messages held back until the background is ready for them (cold start). */
+  private held: Array<() => void> | null = null;
 
   constructor(
     localContext: ExtensionContext,
     localBus: EventBusContract,
-    eventsToBridge: EventType[]
+    eventsToBridge: EventType[],
+    private readonly options: ExtensionEventBridgeOptions = {}
   ) {
     this.localContext = localContext;
     this.localBus = localBus;
@@ -95,35 +117,13 @@ export class ExtensionEventBridge {
       event: outboundEvent,
     };
 
-    console.log(`\n[Bridge] OUT → ${this.localContext === 'background' ? 'clients' : 'background'}\nevent=${event.type}\neventId=${event.id}\nsessionId=${event.sessionId || 'N/A'}\nsource=${this.localContext}\n`);
-
     try {
       if (this.localContext === 'content-script') {
         chrome.runtime.sendMessage(envelope).catch(() => {});
       } else if (this.localContext === 'side-panel') {
-        if (!this.port) {
-          console.warn(`[ExtensionEventBridge] Port is null. Attempting to reconnect...`);
-          this.connectPort();
-        }
-        if (this.port) {
-          console.log(`[ExtensionEventBridge] Bridging OUT event ${event.type} to Background via port`, event.id);
-          this.port.postMessage(envelope);
-        } else {
-          console.warn(`[ExtensionEventBridge] Cannot bridge OUT event ${event.type}. Port is STILL null!`);
-        }
+        this.sendFromPanel(envelope);
       } else if (this.localContext === 'background') {
-        // Broadcast to all Side Panels
-        for (const port of this.connectedPorts) {
-          port.postMessage(envelope);
-        }
-        // Broadcast to all active Content Scripts (Tabs)
-        chrome.tabs.query({}, (tabs) => {
-          for (const tab of tabs) {
-            if (tab.id) {
-              chrome.tabs.sendMessage(tab.id, envelope).catch(() => {});
-            }
-          }
-        });
+        this.broadcast(envelope);
       }
     } catch (error) {
       console.warn(`[ExtensionEventBridge] Failed to bridge event ${event.type}:`, error);
@@ -148,6 +148,30 @@ export class ExtensionEventBridge {
     // Loop prevention: Do not accept events that originated from our own context type.
     if (envelope.originContext === this.localContext) return;
 
+    if (this.held) {
+      this.held.push(() => this.receive(envelope, senderTabId));
+      return;
+    }
+    this.receive(envelope, senderTabId);
+  }
+
+  /**
+   * Holds inbound events until `releaseInbound()`. An MV3 worker is often woken BY an
+   * event, before its database is open and its subscribers exist; without this the
+   * event that woke it would be lost.
+   */
+  public holdInbound(): void {
+    this.held ??= [];
+  }
+
+  public releaseInbound(): void {
+    const queued = this.held ?? [];
+    this.held = null;
+    queued.forEach((deliver) => deliver());
+  }
+
+  private receive(envelope: BridgeEnvelope, senderTabId: number | undefined): void {
+
     // We drop events this context originated and already processed locally.
     // The ONLY exception is session lifecycle events (session.started, session.ended, etc.)
     // where the originating client (side-panel or content-script) awaits the authoritative
@@ -158,7 +182,6 @@ export class ExtensionEventBridge {
       }
     }
 
-    console.log(`\n[Bridge] IN ← ${envelope.originContext}\nevent=${envelope.event.type}\neventId=${envelope.event.id}\nsessionId=${envelope.event.sessionId || 'N/A'}\n`);
     this.trackEventId(envelope.event.id);
 
     // Stamp inbound event with transport metadata indicating it arrived from a remote context
@@ -174,31 +197,73 @@ export class ExtensionEventBridge {
     // If we are in the background worker and an event arrives from content-script or side-panel,
     // broadcast the authoritative event to all connected sidepanels and other tabs.
     if (this.localContext === 'background') {
-      const broadcastEnvelope: BridgeEnvelope = {
-        originContext: 'background',
-        event: inboundEvent,
-      };
+      this.broadcast({ originContext: 'background', event: inboundEvent }, senderTabId);
+    }
+  }
+
+  /** Background only. Never echoes an event back to the tab it came from. */
+  private broadcast(envelope: BridgeEnvelope, exceptTabId?: number): void {
+    const type = envelope.event.type;
+    if (this.options.forwardToPanels?.(type) ?? true) {
       for (const port of this.connectedPorts) {
-        port.postMessage(broadcastEnvelope);
+        try { port.postMessage(envelope); } catch { this.connectedPorts.delete(port); }
       }
+    }
+    if (this.options.forwardToTabs?.(type) ?? true) {
       chrome.tabs.query({}, (tabs) => {
         for (const tab of tabs) {
-          // Do NOT echo the event back to the exact tab that originated it!
-          if (tab.id && (!senderTabId || tab.id !== senderTabId)) {
-            chrome.tabs.sendMessage(tab.id, broadcastEnvelope).catch(() => {});
+          if (tab.id && tab.id !== exceptTabId) {
+            chrome.tabs.sendMessage(tab.id, envelope).catch(() => {});
           }
         }
       });
     }
   }
 
+  private sendFromPanel(envelope: BridgeEnvelope): void {
+    if (this.port) {
+      try {
+        this.port.postMessage(envelope);
+        return;
+      } catch {
+        this.port = null;
+      }
+    }
+    this.unsent.push(envelope);
+    if (this.unsent.length > MAX_UNSENT) this.unsent.shift();
+    this.connectPort();
+  }
+
+  /**
+   * Chrome stops an idle worker after about 30 seconds and closes this port with it.
+   * Connecting again wakes the worker, so the panel stays live for as long as it is open.
+   */
   private connectPort(): void {
-    this.port = chrome.runtime.connect({ name: 'cognis-event-bridge' });
-    this.port.onMessage.addListener(this.handleIncomingMessage.bind(this));
-    this.port.onDisconnect.addListener(() => {
-      this.port = null;
-      // Reconnect logic could be added here
+    if (this.port) return;
+    let port: chrome.runtime.Port;
+    try {
+      port = chrome.runtime.connect({ name: 'cognis-event-bridge' });
+    } catch {
+      // The extension was reloaded or removed under an open panel: this page is orphaned.
+      this.options.onStatusChange?.('disconnected');
+      return;
+    }
+    this.port = port;
+    port.onMessage.addListener((message: unknown) => {
+      this.reconnectDelayMs = RECONNECT_MIN_MS;
+      this.handleIncomingMessage(message, port);
     });
+    port.onDisconnect.addListener(() => {
+      void chrome.runtime.lastError; // read it, or Chrome logs it as unchecked
+      if (this.port !== port) return;
+      this.port = null;
+      this.options.onStatusChange?.('reconnecting');
+      const delay = this.reconnectDelayMs;
+      this.reconnectDelayMs = Math.min(delay * 2, RECONNECT_MAX_MS);
+      setTimeout(() => this.connectPort(), delay);
+    });
+    for (const envelope of this.unsent.splice(0)) port.postMessage(envelope);
+    this.options.onStatusChange?.('connected');
   }
 
   private trackEventId(id: string): void {

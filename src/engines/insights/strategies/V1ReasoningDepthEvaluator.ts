@@ -98,7 +98,7 @@ export class V1ReasoningDepthEvaluator implements InsightStrategy {
 
     return [
       {
-        id: crypto.randomUUID(),
+        id: 'reasoning-trend',
         domain: 'Reasoning',
         title: isIncreasing
           ? 'Increasing engagement in reasoning-heavy exchanges'

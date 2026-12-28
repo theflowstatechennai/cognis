@@ -9,6 +9,8 @@ import { EnrichmentEngineContract, EnrichmentInput } from '../core/contracts';
 import { IdentityReadModel } from '../storage/projections/builders/IdentityProjectionBuilder';
 import { GapProfileReadModel } from '../storage/projections/builders/GapProfileProjectionBuilder';
 import { createDomainEvent } from '../core/event-bus/createDomainEvent';
+import { getActivationProfile } from '../core/config/activation-profile-loader';
+import { toTaskId } from '../core/types/activation-profile.types';
 import rawLeverageGapConfig from '../core/config/leverage_gap_questions.json';
 
 interface TrackedGap {
@@ -20,33 +22,37 @@ export class ContentScriptEnricher implements PromptEnricher {
   private currentStateLabel: StateLabel = 'unknown';
   private readonly activeGaps = new Map<GapType, TrackedGap>();
   private identityModel: IdentityReadModel | null = null;
-  
+  private taskName: string | null = null;
+
   constructor(
     private readonly eventBus: EventBusContract,
     private readonly engine: EnrichmentEngineContract,
     private readonly timeoutMs: number,
-    initialIdentity?: OnboardingCompletedPayload,
-    initialGaps?: GapType[],
-    /** The user's setting. Off unless the caller says otherwise (ADR-026). */
     private readonly isEnrichmentOn: () => boolean = () => false
-  ) {
-    if (initialIdentity) {
-      this.identityModel = {
-        projectionId: 'identity-v1_local',
-        sessionId: 'local',
-        insights: [
-          { type: 'goal', summary: initialIdentity.answer1, timestamp: Date.now() },
-          { type: 'style', summary: initialIdentity.answer2, timestamp: Date.now() },
-          { type: 'context', summary: initialIdentity.answer3, timestamp: Date.now() }
-        ],
-        lastUpdated: Date.now()
-      };
-    }
-    
-    if (initialGaps) {
-      const now = Date.now();
-      initialGaps.forEach(gap => this.activeGaps.set(gap, { confidence: 1, atMs: now }));
-    }
+  ) {}
+
+  /** What the user told Cognis about themselves. Blank answers are left out, never invented. */
+  public setIdentity(answers: OnboardingCompletedPayload): void {
+    const now = Date.now();
+    const insights = [
+      { type: 'My work', summary: answers.answer1 },
+      { type: 'How I like answers written', summary: answers.answer2 },
+      { type: 'What I want to get better at', summary: answers.answer3 },
+    ]
+      .map((line) => ({ ...line, summary: line.summary.trim(), timestamp: now }))
+      .filter((line) => line.summary.length > 0);
+    this.identityModel = insights.length > 0
+      ? { projectionId: 'identity-v1_local', sessionId: 'local', insights, lastUpdated: now }
+      : null;
+  }
+
+  public setTask(taskId: string | undefined): void {
+    this.taskName = taskId ? getActivationProfile(toTaskId(taskId))?.display_name ?? null : null;
+  }
+
+  public setActiveGaps(gaps: readonly GapType[]): void {
+    const now = Date.now();
+    gaps.forEach((gap) => this.activeGaps.set(gap, { confidence: 1, atMs: now }));
   }
 
   public start(): void {
@@ -66,8 +72,16 @@ export class ContentScriptEnricher implements PromptEnricher {
       this.publishLeverageGap(event.sessionId);
     });
 
+    this.eventBus.subscribe(SessionEvents.STARTED, (event) => {
+      this.setTask(event.payload.taskId);
+    });
+
     this.eventBus.subscribe(SessionEvents.ENDED, () => {
       this.activeGaps.clear();
+    });
+
+    this.eventBus.subscribe('identity.onboarding.completed', (event) => {
+      this.setIdentity(event.payload);
     });
   }
 
@@ -108,6 +122,7 @@ export class ContentScriptEnricher implements PromptEnricher {
 
         const input: EnrichmentInput = {
           identityProfile: this.identityModel,
+          taskName: this.taskName,
           gapProfile,
           currentState: this.currentStateLabel,
           ghostTextCompletions: [],

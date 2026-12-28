@@ -55,6 +55,23 @@
       },
       "required": ["emaAlpha", "minSamplesBeforeBaseline", "wpmDeviation"]
     },
+    "sampling": {
+      "type": "object",
+      "properties": {
+        "speedWindowMs": { "type": "number", "minimum": 1000 },
+        "revisionWindowMs": { "type": "number", "minimum": 1000 },
+        "baselineIntervalMs": { "type": "number", "minimum": 0 },
+        "measurementIntervalMs": { "type": "number", "minimum": 0 }
+      },
+      "required": ["speedWindowMs", "revisionWindowMs", "baselineIntervalMs", "measurementIntervalMs"]
+    },
+    "display": {
+      "type": "object",
+      "properties": {
+        "minShownConfidence": { "type": "number", "minimum": 0, "maximum": 1 }
+      },
+      "required": ["minShownConfidence"]
+    },
     "hysteresis": {
       "type": "object",
       "properties": {

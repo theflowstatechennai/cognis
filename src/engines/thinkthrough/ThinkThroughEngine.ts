@@ -104,9 +104,14 @@ export class ThinkThroughEngine {
 
     this.unsubscribes.push(
       this.eventBus.subscribe("session.started", (event) => {
+        if (this.currentSessionId !== null && this.currentSessionId !== event.sessionId) {
+          this.dismissAll(this.currentSessionId, "session_ended");
+        }
         this.resetSession(event.sessionId);
       }),
       this.eventBus.subscribe("session.ended", (event) => {
+        // The end of a session this page has already moved on from.
+        if (this.currentSessionId !== null && this.currentSessionId !== event.sessionId) return;
         this.dismissAll(event.sessionId, "session_ended");
         this.currentSessionId = null;
         this.recentGap = null;

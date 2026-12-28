@@ -78,7 +78,7 @@ function makeContext(history: Record<string, number[]>): ReasoningContext {
   const candidates = new V1PromptingPatternEvaluator().execute(context);
   assert(candidates.length === 1, 'produces exactly one candidate for a clear frequency decline');
   assert(candidates[0]?.domain === 'Prompting', 'domain is Prompting');
-  assert(candidates[0]?.title === 'Prompt specificity is improving', 'framed as improving');
+  assert(candidates[0]?.title === 'Fewer gaps lately', 'framed as improving');
   assert(
     (candidates[0]?.summary.includes('%') ?? false) && !(candidates[0]?.summary.includes('sessions') ?? true),
     'summary reports a percentage over a day-based window, not an unverifiable session count',
@@ -95,7 +95,7 @@ function makeContext(history: Record<string, number[]>): ReasoningContext {
   });
   const candidates = new V1PromptingPatternEvaluator().execute(context);
   assert(candidates.length === 1, 'produces exactly one candidate for a clear frequency increase');
-  assert(candidates[0]?.title === 'Prompt specificity is declining', 'framed as declining');
+  assert(candidates[0]?.title === 'More gaps lately', 'framed as declining');
 }
 
 // --- Test 3: aggregates across multiple gap types correctly ---

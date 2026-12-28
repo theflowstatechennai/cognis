@@ -1,7 +1,7 @@
 import { EventBusContract, Clock, EventIdFactory, createDomainEvent } from '../../core/event-bus';
 import { PromptEvents, SessionEvents, CognitiveEvents } from '../../core/event-bus/registry';
 import { DomainEvent, StateChangedPayload, PromptTypedPayload, PauseDetectedPayload, SessionStartedPayload } from '../../core/event-bus/contracts';
-import { StateRulesLoader } from '../../core/config/state-rules-loader';
+import { DEFAULT_SAMPLING, StateRulesLoader } from '../../core/config/state-rules-loader';
 import { InteractionTracker } from './InteractionTracker';
 import { StateEvaluator } from './StateEvaluator';
 import { TransitionPolicy } from './TransitionPolicy';
@@ -18,6 +18,8 @@ export class StateEngine {
   private readonly policy: TransitionPolicy;
   private readonly clock: Clock;
   private readonly idFactory?: EventIdFactory;
+  private readonly measurementIntervalMs: number;
+  private lastMeasuredAt = 0;
   private activeSessionId: string | null = null;
   private unsubscribeHandlers: Array<() => void> = [];
 
@@ -26,7 +28,9 @@ export class StateEngine {
     options: StateEngineOptions = {}
   ) {
     const rules = StateRulesLoader.load();
-    this.tracker = new InteractionTracker(rules.baseline?.emaAlpha ?? 0.3);
+    const sampling = rules.sampling ?? DEFAULT_SAMPLING;
+    this.measurementIntervalMs = sampling.measurementIntervalMs;
+    this.tracker = new InteractionTracker(rules.baseline?.emaAlpha ?? 0.3, sampling);
     this.evaluator = new StateEvaluator(rules);
     this.policy = new TransitionPolicy(rules);
     this.clock = options.clock ?? (() => toTimestamp(Date.now()));
@@ -52,32 +56,37 @@ export class StateEngine {
   }
 
   private handleSessionStarted(event: DomainEvent<SessionStartedPayload>): void {
-    this.activeSessionId = event.sessionId;
-    const now = this.clock();
-    this.tracker.reset(now);
-    this.policy.reset('stretch');
+    this.begin(event.sessionId);
   }
 
-  private handleSessionEnded(): void {
-    this.activeSessionId = null;
+  private handleSessionEnded(event: DomainEvent<unknown>): void {
+    if (event.sessionId === this.activeSessionId) this.activeSessionId = null;
+  }
+
+  /** Nothing is known about a session until its own typing shows it, so it starts 'unknown'. */
+  private begin(sessionId: string, wordsAlreadyThere = 0): void {
+    this.activeSessionId = sessionId;
+    this.lastMeasuredAt = 0;
+    this.tracker.reset(this.clock(), wordsAlreadyThere);
+    this.policy.reset('unknown');
   }
 
   private handleTyped(event: DomainEvent<PromptTypedPayload>): void {
-    if (!this.activeSessionId || event.sessionId !== this.activeSessionId) return;
+    // A page that joins a session already under way never sees its `session.started`.
+    if (event.sessionId !== this.activeSessionId) this.begin(event.sessionId, event.payload.wordCount);
     const now = this.clock();
-    
     const { wordCount, textLength, revisionDepth } = event.payload;
-    
     this.tracker.trackTyping(wordCount, textLength, revisionDepth, now);
+
+    if (now - this.lastMeasuredAt < this.measurementIntervalMs) return;
+    this.lastMeasuredAt = now;
     this.evaluateAndPublish(now);
   }
 
   private handlePause(event: DomainEvent<PauseDetectedPayload>): void {
-    if (!this.activeSessionId || event.sessionId !== this.activeSessionId) return;
+    if (event.sessionId !== this.activeSessionId) return;
     const now = this.clock();
-    
-    const duration = event.payload.durationMs || 1000;
-    this.tracker.trackPause(duration, now);
+    this.tracker.trackPause(event.payload.durationMs || 1000, now);
     this.evaluateAndPublish(now);
   }
 

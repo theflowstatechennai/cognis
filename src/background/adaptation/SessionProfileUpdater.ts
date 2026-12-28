@@ -22,12 +22,15 @@ export class SessionProfileUpdater {
     private readonly profileRepo: ProfileRepository,
     private readonly readModelRepo: ReadModelRepository,
     private readonly eventBus: EventBusContract,
-    private readonly errorReporter: ErrorReporter
+    private readonly errorReporter: ErrorReporter,
+    /** Resolves once the session's own events have been projected. */
+    private readonly projected: () => Promise<void> = async () => {}
   ) {}
 
   public start(): void {
     this.eventBus.subscribe(SessionEvents.ENDED, async (event: DomainEvent<any>) => {
       try {
+        await this.projected();
         await this.handleSessionEnded(event);
       } catch (error) {
         this.errorReporter.report(error, {

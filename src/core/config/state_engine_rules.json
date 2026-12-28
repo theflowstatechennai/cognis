@@ -27,6 +27,15 @@
       "stretchTolerancePercent": 0.15
     }
   },
+  "sampling": {
+    "speedWindowMs": 15000,
+    "revisionWindowMs": 60000,
+    "baselineIntervalMs": 5000,
+    "measurementIntervalMs": 2000
+  },
+  "display": {
+    "minShownConfidence": 0.6
+  },
   "hysteresis": {
     "cooldownMs": 5000,
     "requiredSustainedMeasurements": 3

@@ -118,7 +118,7 @@ async function runE2EValidation(): Promise<void> {
   const promptingInsight = generatedInsights.find(i => i.domain === 'Prompting');
   assert(!!promptingInsight, 'PromptingPattern Evaluator successfully generated an insight');
   if (promptingInsight) {
-    assert(promptingInsight.title === 'Prompt specificity is improving', 'Insight has correct title for improving trend');
+    assert(promptingInsight.title === 'Fewer gaps lately', 'Insight has correct title for improving trend');
     assert(promptingInsight.confidence > 0, `Confidence score is calculated: ${promptingInsight.confidence}`);
   }
 

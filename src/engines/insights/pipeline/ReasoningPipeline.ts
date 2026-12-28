@@ -6,8 +6,12 @@ import { InsightStrategy } from '../interfaces';
 import { InsightValidator } from '../InsightValidator';
 import { ReasoningContextBuilder } from './ReasoningContextBuilder';
 
+const MAX_REMEMBERED = 500;
+
 export class ReasoningPipeline {
   private readonly validator = new InsightValidator();
+  /** What was last said, per session and insight. The pipeline runs after every answer. */
+  private readonly said = new Map<string, string>();
 
   constructor(
     private readonly eventBus: EventBusContract,
@@ -29,12 +33,21 @@ export class ReasoningPipeline {
 
       for (const candidate of candidates) {
         // 3. Insight Validator
-        if (this.validator.isValid(candidate)) {
+        if (this.validator.isValid(candidate) && this.isNews(sessionId, candidate)) {
           // 4. Publisher
           this.publishInsight(sessionId, candidate);
         }
       }
     }
+  }
+
+  private isNews(sessionId: string, candidate: import('../../../core/types/insight.types').InsightCandidate): boolean {
+    const key = `${sessionId}|${candidate.id}`;
+    const text = `${candidate.title}|${candidate.summary}`;
+    if (this.said.get(key) === text) return false;
+    this.said.set(key, text);
+    if (this.said.size > MAX_REMEMBERED) this.said.delete(this.said.keys().next().value!);
+    return true;
   }
 
   private publishInsight(sessionId: string, candidate: import('../../../core/types/insight.types').InsightCandidate): void {

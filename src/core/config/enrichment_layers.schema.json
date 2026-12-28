@@ -60,11 +60,9 @@
         "template": {
           "type": "string"
         },
-        "targetGaps": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          }
+        "requires": {
+          "enum": ["identity", "task", "gaps"],
+          "description": "Leave the layer out unless this is known. {items} in the template is replaced by it."
         }
       },
       "required": [
