@@ -92,7 +92,7 @@ export function BrainFigure({ profile }: { profile: ActivationProfile }) {
         <circle className="pin" cx={x} cy={y} r="5" />
       </svg>
       <figcaption>
-        <strong>{REGIONS[shown].name}</strong> {WORDS[levels[shown]]}: {REGIONS[shown].does}.
+        <span key={shown} className="fade"><strong>{REGIONS[shown].name}</strong> {WORDS[levels[shown]]}: {REGIONS[shown].does}.</span>
       </figcaption>
       <ul className="region-list">
         {ranked.filter((r) => levels[r] >= 2).map((region) => (

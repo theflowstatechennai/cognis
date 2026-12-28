@@ -44,7 +44,7 @@ export function QuestionCard(props: QuestionCardProps) {
     return (
         <article className={`question is-${card.phase}`} ref={ref} aria-label={`${card.label} question`}>
             <p className="note">{card.label}</p>
-            <h1>{card.question}</h1>
+            <h1 key={card.phase}>{card.question}</h1>
 
             {card.phase === "open" ? (
                 <>
@@ -85,7 +85,7 @@ export function QuestionCard(props: QuestionCardProps) {
                     )}
                 </>
             )}
-            <p className="note" role="status">{card.note ?? ""}</p>
+            <p className="note" role="status">{card.note && <span key={card.note} className="fade">{card.note}</span>}</p>
         </article>
     );
 }

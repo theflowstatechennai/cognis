@@ -14,6 +14,7 @@ import { StateRibbon } from './StateRibbon';
 import { stateNow, stateSpans, STATE_WORDS } from './states';
 import { TaskPicker } from './TaskPicker';
 import { useInsights } from './useInsights';
+import { Glide } from '../../ui/Glide';
 
 export function NowView({ thinkThrough, onOpenThink }: { thinkThrough: ThinkThroughState; onOpenThink: () => void }) {
   const { session: store } = useSidepanelRuntime();
@@ -43,7 +44,7 @@ function LiveSession({ session, thinkThrough, onOpenThink, onName }: {
   const checks = answer.flags ? answerChecks(answer.flags) : null;
 
   return (
-    <div className="stack">
+    <Glide className="stack">
       <section className="session-head">
         <h1>{task ? <>{task.skill}{task.detail && <em>{task.detail.toLowerCase()}</em>}</> : 'Unnamed session'}</h1>
         <div className="session-bar">
@@ -75,8 +76,8 @@ function LiveSession({ session, thinkThrough, onOpenThink, onName }: {
 
       <section>
         <h2>Your pace</h2>
-        <p className={`state-name ink-${state}`}>{STATE_WORDS[state].name}</p>
-        <p>{STATE_WORDS[state].why}</p>
+        <p key={state} className={`state-name ink-${state} fade`}>{STATE_WORDS[state].name}</p>
+        <p key={`${state}-why`} className="fade">{STATE_WORDS[state].why}</p>
         <StateRibbon spans={stateSpans(session, now)} />
         <p className="note">An estimate from how you type, not a measurement.</p>
       </section>
@@ -105,6 +106,6 @@ function LiveSession({ session, thinkThrough, onOpenThink, onName }: {
           <p className="note">What is expected for this kind of task. It is the same for everyone and is not read from you.</p>
         </section>
       )}
-    </div>
+    </Glide>
   );
 }

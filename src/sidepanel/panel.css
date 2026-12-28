@@ -7,6 +7,25 @@
 @font-face { font-family: 'Instrument Serif'; font-style: normal; font-weight: 400; font-display: swap; src: url('../assets/fonts/instrument-serif-latin-ext-400-normal.woff2') format('woff2'); unicode-range: U+0100-0130, U+0132-0151, U+0154-02BA, U+02BD-02C5, U+02C7-02CC, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
 @font-face { font-family: 'Instrument Serif'; font-style: italic; font-weight: 400; font-display: swap; src: url('../assets/fonts/instrument-serif-latin-ext-400-italic.woff2') format('woff2'); unicode-range: U+0100-0130, U+0132-0151, U+0154-02BA, U+02BD-02C5, U+02C7-02CC, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
 
+/* Registered as colours so that changing the appearance fades every one of them together. */
+@property --ground { syntax: '<color>'; inherits: true; initial-value: #808080; }
+@property --raised { syntax: '<color>'; inherits: true; initial-value: #808080; }
+@property --ink { syntax: '<color>'; inherits: true; initial-value: #808080; }
+@property --ink-2 { syntax: '<color>'; inherits: true; initial-value: #808080; }
+@property --ink-3 { syntax: '<color>'; inherits: true; initial-value: #808080; }
+@property --line { syntax: '<color>'; inherits: true; initial-value: #808080; }
+@property --edge { syntax: '<color>'; inherits: true; initial-value: #808080; }
+@property --danger { syntax: '<color>'; inherits: true; initial-value: #808080; }
+@property --heat-0 { syntax: '<color>'; inherits: true; initial-value: #808080; }
+@property --heat-1 { syntax: '<color>'; inherits: true; initial-value: #808080; }
+@property --heat-2 { syntax: '<color>'; inherits: true; initial-value: #808080; }
+@property --heat-3 { syntax: '<color>'; inherits: true; initial-value: #808080; }
+@property --heat-4 { syntax: '<color>'; inherits: true; initial-value: #808080; }
+@property --coasting { syntax: '<color>'; inherits: true; initial-value: #808080; }
+@property --stretch { syntax: '<color>'; inherits: true; initial-value: #808080; }
+@property --overload { syntax: '<color>'; inherits: true; initial-value: #808080; }
+@property --open { syntax: '<color>'; inherits: true; initial-value: #808080; }
+
 /* The page the extension's panel lives in. */
 html:has(> body > #root > .cognis), body:has(> #root > .cognis), #root:has(> .cognis) { height: 100%; margin: 0; }
 
@@ -31,6 +50,8 @@ html:has(> body > #root > .cognis), body:has(> #root > .cognis), #root:has(> .co
   --overload: light-dark(#9a3f5e, #e08aa6);
   --open: light-dark(#b5763a, #d79a5c);
 
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+
   height: 100%;
   min-width: 0;
   display: flex;
@@ -43,6 +64,7 @@ html:has(> body > #root > .cognis), body:has(> #root > .cognis), #root:has(> .co
   letter-spacing: 0.005em;
   -webkit-font-smoothing: antialiased;
 }
+.cognis[data-chosen] { transition: --ground 0.3s, --raised 0.3s, --ink 0.3s, --ink-2 0.3s, --ink-3 0.3s, --line 0.3s, --edge 0.3s, --danger 0.3s, --heat-0 0.3s, --heat-1 0.3s, --heat-2 0.3s, --heat-3 0.3s, --heat-4 0.3s, --coasting 0.3s, --stretch 0.3s, --overload 0.3s, --open 0.3s; }
 .cognis[data-appearance='light'] { color-scheme: light; }
 .cognis[data-appearance='dark'] { color-scheme: dark; }
 
@@ -87,9 +109,13 @@ html:has(> body > #root > .cognis), body:has(> #root > .cognis), #root:has(> .co
 .cognis .gear:is(:hover, [aria-pressed='true']) { color: var(--ink); background: var(--line); }
 .cognis .gear svg { width: 20px; fill: none; stroke: currentColor; stroke-width: 1.3; stroke-linecap: round; }
 .cognis .tabs { flex: none; display: flex; gap: 20px; padding: 14px 20px 10px; border-bottom: 1px solid var(--line); }
-.cognis .tabs button { font-size: 28px; line-height: 1.15; letter-spacing: -0.01em; color: var(--ink-3); }
+.cognis .tabs button { position: relative; font-size: 28px; line-height: 1.15; letter-spacing: -0.01em; color: var(--ink-3); transition: color 0.2s; }
 .cognis .tabs button:hover, .cognis .tabs button[aria-current] { color: var(--ink); }
-.cognis .tabs button[aria-current] { font-style: italic; }
+/* The upright and italic words lie on each other and cross-fade, so the row never shifts. */
+.cognis .tabs button::before { content: attr(data-name) / ''; position: absolute; inset: 0 auto auto 0; font-style: italic; opacity: 0; transition: opacity 0.2s; }
+.cognis .tabs button > span { transition: opacity 0.2s; }
+.cognis .tabs button[aria-current]::before { opacity: 1; }
+.cognis .tabs button[aria-current] > span { opacity: 0; }
 .cognis .tabs sup { margin-left: 3px; font-size: 16px; font-style: normal; line-height: 1; vertical-align: 9px; color: var(--open); }
 .cognis .body { flex: 1; min-height: 0; overflow: hidden auto; overscroll-behavior: contain; padding: 22px 20px 40px; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
 .cognis .notice { display: grid; justify-items: start; gap: 12px; margin-bottom: 26px; padding: 14px 16px 16px; background: var(--raised); border-radius: 3px; }
@@ -197,7 +223,8 @@ html:has(> body > #root > .cognis), body:has(> #root > .cognis), #root:has(> .co
 .cognis .setting { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 16px; align-items: start; padding: 4px 0; }
 .cognis .setting-name { font-size: 18px; margin-bottom: 2px; }
 .cognis .switch { width: 40px; height: 22px; margin-top: 3px; padding: 2px; border: 1px solid var(--edge); border-radius: 11px; }
-.cognis .switch span { display: block; width: 16px; height: 16px; border-radius: 50%; background: var(--edge); transition: transform 0.15s; }
+.cognis .switch { transition: background-color 0.2s, border-color 0.2s; }
+.cognis .switch span { display: block; width: 16px; height: 16px; border-radius: 50%; background: var(--edge); transition: transform 0.2s var(--ease), background-color 0.2s; }
 .cognis .switch[aria-checked='true'] { background: var(--ink); border-color: var(--ink); }
 .cognis .switch[aria-checked='true'] span { background: var(--ground); transform: translateX(18px); }
 .cognis .choices { display: flex; flex-wrap: wrap; gap: 0 20px; }
@@ -223,4 +250,19 @@ html:has(> body > #root > .cognis), body:has(> #root > .cognis), #root:has(> .co
 .cognis form.intro-body label { font-size: 34px; line-height: 1.08; letter-spacing: -0.015em; text-wrap: balance; }
 .cognis form.intro-body .examples button { min-height: 34px; font-size: 19px; }
 
-@media (prefers-reduced-motion: reduce) { .cognis * { transition: none !important; } }
+/* Motion: things arrive with a short fade and never leave the user waiting. Glide.tsx moves what is below them. */
+@keyframes cognis-arrive { from { opacity: 0; translate: 0 5px; } }
+@keyframes cognis-fade { from { opacity: 0; } }
+@keyframes cognis-grow { from { scale: 0 1; } }
+.cognis .glide { position: relative; }
+.cognis :is(.stack > *, .picker, .notice, .confirm, .intro-body) { animation: cognis-arrive 0.24s var(--ease) backwards; }
+.cognis :is(.fade, .top, .tabs, .tabs sup, .intro-plate, .question > *, .checks li, .sessions li) { animation: cognis-fade 0.24s ease-out backwards; }
+.cognis .bars i { transform-origin: left; animation: cognis-grow 0.5s var(--ease) backwards; }
+.cognis :is(.button, .text-button, .gear, .field, .task-row, .skill button, .choices button, .examples button, .region-list button) { transition: color 0.15s, background-color 0.15s, border-color 0.15s, opacity 0.15s, text-decoration-color 0.15s; }
+.cognis .waiting span { transition: opacity 0.15s; }
+.cognis .page-label .dot { transition: width 0.2s, height 0.2s, background-color 0.2s; }
+.cognis .ribbon rect { transition: x 1s linear, width 1s linear; }
+.cognis .brain [class*='heat-'] { transition: fill 0.35s; }
+.cognis .pin { transition: cx 0.26s var(--ease), cy 0.26s var(--ease); }
+
+@media (prefers-reduced-motion: reduce) { .cognis, .cognis *, .cognis *::before { animation: none !important; transition: none !important; } }

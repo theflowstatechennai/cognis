@@ -3,6 +3,7 @@ import { QuestionCard } from "./components/QuestionCard";
 import { ViewDwellTracker } from "./ViewDwellTracker";
 import { getThinkThroughSettings } from "../../../core/config/think-through-questions-loader";
 import type { useThinkThrough } from "./useThinkThrough";
+import { Glide } from "../../ui/Glide";
 
 type ThinkThroughController = ReturnType<typeof useThinkThrough>;
 
@@ -42,7 +43,7 @@ export function ThinkThroughPanel({ controller, hasSession }: ThinkThroughPanelP
     const done = state.cards.filter((c) => c.phase === "answered");
 
     return (
-        <div className="stack">
+        <Glide className="stack">
             {hasSession && (
                 <section className="think-head">
                     <p className="note">Your answers stay in this panel and are not saved.</p>
@@ -101,6 +102,6 @@ export function ThinkThroughPanel({ controller, hasSession }: ThinkThroughPanelP
                     </div>
                 </div>
             )}
-        </div>
+        </Glide>
     );
 }

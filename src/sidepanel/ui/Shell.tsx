@@ -9,6 +9,7 @@ import { useThinkThrough } from '../features/think-through/useThinkThrough';
 import { syncContainer } from '../runtime/container';
 import { useSidepanelRuntime } from '../runtime/RuntimeContext';
 import { useStore } from '../runtime/Store';
+import { Glide } from './Glide';
 import { Mark } from './Mark';
 
 const VIEWS = ['Now', 'Think', 'Record'] as const;
@@ -18,12 +19,12 @@ export function Shell() {
   const container = useSidepanelRuntime();
   const identity = useStore(container.identity);
   const connection = useStore(container.connection);
-  const [appearance, setAppearance] = useAppearance();
+  const { appearance, chosen, choose } = useAppearance();
 
   return (
-    <div className="cognis" data-appearance={appearance}>
+    <div className="cognis" data-appearance={appearance} data-chosen={chosen || undefined}>
       {identity.status === 'new' ? <Intro />
-        : identity.status === 'ready' ? <Panel appearance={appearance} onAppearance={setAppearance} />
+        : identity.status === 'ready' ? <Panel appearance={appearance} onAppearance={choose} />
         : connection === 'disconnected' && <main className="body"><Disconnected /></main>}
     </div>
   );
@@ -54,18 +55,20 @@ function Panel({ appearance, onAppearance }: Pick<Parameters<typeof SettingsView
       </header>
       <nav className="tabs" aria-label="Views">
         {VIEWS.map((name) => (
-          <button key={name} type="button" aria-current={view === name ? 'page' : undefined} onClick={() => setView(name)}>
-            {name}
+          <button key={name} type="button" data-name={name} aria-current={view === name ? 'page' : undefined} onClick={() => setView(name)}>
+            <span>{name}</span>
             {name === 'Think' && waiting > 0 && <sup aria-label={`${waiting} waiting`}>{waiting}</sup>}
           </button>
         ))}
       </nav>
       <main className="body" ref={body}>
-        {connection === 'disconnected' ? <Disconnected /> : <PageNotice />}
-        {view === 'Now' && <NowView thinkThrough={state} onOpenThink={() => setView('Think')} />}
-        {view === 'Think' && <ThinkThroughPanel controller={thinkThrough} hasSession={!!live} />}
-        {view === 'Record' && <RecordView />}
-        {view === 'Settings' && <SettingsView appearance={appearance} onAppearance={onAppearance} onClose={() => setView('Now')} />}
+        <Glide>
+          {connection === 'disconnected' ? <Disconnected /> : <PageNotice />}
+          {view === 'Now' && <NowView thinkThrough={state} onOpenThink={() => setView('Think')} />}
+          {view === 'Think' && <ThinkThroughPanel controller={thinkThrough} hasSession={!!live} />}
+          {view === 'Record' && <RecordView />}
+          {view === 'Settings' && <SettingsView appearance={appearance} onAppearance={onAppearance} onClose={() => setView('Now')} />}
+        </Glide>
       </main>
     </>
   );

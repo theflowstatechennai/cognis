@@ -5,6 +5,7 @@ import type { GapType } from '../../../core/types/gap.types';
 import { taskName } from '../../ui/tasks';
 import { day, plural, spell } from '../../ui/time';
 import { useThinkingRecord } from './useThinkingRecord';
+import { Glide } from '../../ui/Glide';
 
 const COLUMNS = 12;
 const LIST_LENGTH = 6;
@@ -14,13 +15,13 @@ export function RecordView() {
   const [showAll, setShowAll] = useState(false);
 
   if (failed) {
-    return <div className="stack"><section><h1>Your record did not load</h1><p>Nothing is lost. Try again in a moment.</p>
-      <div className="actions"><button type="button" className="button" onClick={reload}>Try again</button></div></section></div>;
+    return <Glide className="stack"><section><h1>Your record did not load</h1><p>Nothing is lost. Try again in a moment.</p>
+      <div className="actions"><button type="button" className="button" onClick={reload}>Try again</button></div></section></Glide>;
   }
   if (!sessions) return null;
   if (sessions.length === 0) {
-    return <div className="stack"><section><h1>Nothing here yet</h1>
-      <p>Write a prompt with Cognis open and your first session appears here: what came up, and what you thought through.</p></section></div>;
+    return <Glide className="stack"><section><h1>Nothing here yet</h1>
+      <p>Write a prompt with Cognis open and your first session appears here: what came up, and what you thought through.</p></section></Glide>;
   }
 
   const asked = sessions.reduce((n, s) => n + s.questionsAsked, 0);
@@ -29,7 +30,7 @@ export function RecordView() {
   const listed = showAll ? newestFirst : newestFirst.slice(0, LIST_LENGTH);
 
   return (
-    <div className="stack">
+    <Glide className="stack">
       <section>
         {asked > 0
           ? <h1>You thought through <b>{answered}</b> of {plural(asked, 'question')}</h1>
@@ -61,7 +62,7 @@ export function RecordView() {
           </button>
         )}
       </section>
-    </div>
+    </Glide>
   );
 }
 
@@ -94,7 +95,7 @@ function GapGrid({ sessions }: { sessions: readonly ThinkingRecordSession[] }) {
       <p className="grid-note">
         {note ?? <><span><i className="dot is-open" />Came up</span><span><i className="dot is-answered" />Thought through</span></>}
       </p>
-      <p className="note">Your last {plural(sessions.length, 'session')}, newest on the right. Cognis guesses from wording, so it is sometimes wrong.</p>
+      <p className="note">{sessions.length > 1 && `Your last ${sessions.length} sessions, newest on the right. `}Cognis guesses from wording, so it is sometimes wrong.</p>
     </div>
   );
 }

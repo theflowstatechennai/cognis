@@ -7,6 +7,7 @@ import { plural, spell } from '../../ui/time';
 import { useThinkingRecord } from '../record/useThinkingRecord';
 import { StateRibbon } from './StateRibbon';
 import { stateSpans } from './states';
+import { Glide } from '../../ui/Glide';
 
 export function SessionReview({ session, onAgain, onClose }: { session: SessionReadModel; onAgain: () => void; onClose: () => void }) {
   const { sessions } = useThinkingRecord();
@@ -15,7 +16,7 @@ export function SessionReview({ session, onAgain, onClose }: { session: SessionR
   const spans = stateSpans(session, session.endTime ?? 0);
 
   return (
-    <div className="stack">
+    <Glide className="stack">
       <section className="session-head">
         <h1>{taskName(session.taskId)}</h1>
         <p className="lead is-sentence">{spell(sessionElapsedMs(session, session.endTime ?? 0))}, {plural(session.promptCount ?? 0, 'prompt')}.</p>
@@ -48,6 +49,6 @@ export function SessionReview({ session, onAgain, onClose }: { session: SessionR
           <p className="note">An estimate from how you type, not a measurement.</p>
         </section>
       )}
-    </div>
+    </Glide>
   );
 }

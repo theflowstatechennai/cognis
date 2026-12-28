@@ -5,6 +5,7 @@ import { useStore } from '../../runtime/Store';
 import { Switch } from '../../ui/Switch';
 import { ABOUT_FIELDS, AboutField } from '../onboarding/AboutField';
 import type { Appearance } from './useAppearance';
+import { Glide } from '../../ui/Glide';
 
 const BLANK: OnboardingCompletedPayload = { answer1: '', answer2: '', answer3: '' };
 
@@ -19,7 +20,7 @@ export function SettingsView({ appearance, onAppearance, onClose }: {
   );
 
   return (
-    <div className="stack">
+    <Glide className="stack">
       <section className="picker-head">
         <h1>Settings</h1>
         <button type="button" className="text-button" onClick={onClose}>Done</button>
@@ -53,7 +54,7 @@ export function SettingsView({ appearance, onAppearance, onClose }: {
       </section>
 
       <YourData />
-    </div>
+    </Glide>
   );
 }
 
@@ -85,7 +86,7 @@ function AboutYou() {
         ))}
         <div className="actions">
           <button type="submit" className="button" disabled={!changed}>Save</button>
-          <span className="note" role="status">{saved && !changed ? 'Saved.' : ''}</span>
+          <span className="note" role="status">{saved && !changed && <span className="fade">Saved.</span>}</span>
         </div>
       </form>
     </section>
@@ -138,7 +139,7 @@ function YourData() {
           <button type="button" className="button" onClick={() => { setStatus(''); setConfirming(true); }}>Delete everything</button>
         </div>
       )}
-      <p className="note" role="status">{status}</p>
+      <p className="note" role="status">{status && <span key={status} className="fade">{status}</span>}</p>
     </section>
   );
 }
