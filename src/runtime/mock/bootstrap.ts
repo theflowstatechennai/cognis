@@ -15,6 +15,7 @@ import { InsightProjectionBuilder } from '../../storage/projections/builders/Ins
 import { ThinkThroughSessionProjectionBuilder, ThinkThroughSessionReadModel } from '../../storage/projections/builders/ThinkThroughSessionProjectionBuilder';
 import { BusThinkThroughService } from '../../sidepanel/runtime/ThinkThroughService';
 import { KeyValueThinkThroughSettings } from '../../sidepanel/runtime/ThinkThroughSettings';
+import { KeyValueEnrichmentSettings } from '../../sidepanel/runtime/EnrichmentSettings';
 import { InMemoryKeyValueStore } from '../../shared/KeyValueStore';
 import type { ComposerGateway } from '../../sidepanel/runtime/ComposerGateway';
 import { InsightEngine } from '../../engines/insights/InsightEngine';
@@ -159,6 +160,7 @@ export async function bootstrapMockRuntime(): Promise<{
     },
     composerGateway: mockComposerGateway,
     thinkThroughSettings: new KeyValueThinkThroughSettings(new InMemoryKeyValueStore()),
+    enrichmentSettings: new KeyValueEnrichmentSettings(new InMemoryKeyValueStore()),
     runtimeState: Object.freeze({
       activeSession,
       connectionStatus,

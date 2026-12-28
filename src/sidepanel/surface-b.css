@@ -154,7 +154,7 @@ html, body {
   top: 100%;
   right: 0;
   margin-top: 10px;
-  width: 176px;
+  width: 220px;
   background: var(--bg-raised);
   border: 1px solid var(--border);
   padding: 0.4rem;
@@ -196,6 +196,31 @@ html, body {
   font-size: 9px;
   letter-spacing: 0.04em;
   color: var(--faint);
+}
+
+.settings-section {
+  margin-top: 0.3rem;
+  border-top: 1px solid var(--border);
+}
+
+.settings-switch {
+  width: 100%;
+  background: transparent;
+  border: none;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.settings-switch:hover .settings-option-badge {
+  color: var(--fg);
+}
+
+.settings-note {
+  padding: 0 0.5rem 0.4rem;
+  font-size: 11px;
+  line-height: 1.45;
+  color: var(--dim);
 }
 
 /* ─────────────────────────── tab nav ─────────────────────────── */

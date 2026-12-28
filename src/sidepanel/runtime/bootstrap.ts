@@ -32,6 +32,7 @@ import { BusThinkThroughService } from './ThinkThroughService';
 import { IpcThinkThroughGateway } from './ThinkThroughGateway';
 import { ChromeComposerGateway } from './ComposerGateway';
 import { KeyValueThinkThroughSettings } from './ThinkThroughSettings';
+import { KeyValueEnrichmentSettings } from './EnrichmentSettings';
 import { ChromeLocalKeyValueStore } from '../../shared/KeyValueStore';
 import { SessionManager } from '../features/session/manager/SessionManager';
 import { SessionService, IdentityService } from './container';
@@ -187,6 +188,7 @@ export async function bootstrapSidepanelRuntime(): Promise<SidepanelContainer> {
     thinkThroughGateway: new IpcThinkThroughGateway(),
     composerGateway: new ChromeComposerGateway(),
     thinkThroughSettings: new KeyValueThinkThroughSettings(new ChromeLocalKeyValueStore()),
+    enrichmentSettings: new KeyValueEnrichmentSettings(new ChromeLocalKeyValueStore()),
     runtimeState: Object.freeze({
       activeSession,
       connectionStatus,

@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect } from "react";
 import { SessionState } from "../../session/types";
+import { EnrichmentToggle } from "./EnrichmentToggle";
 
 interface HeaderProps {
     connectionStatus: 'connected' | 'disconnected' | 'reconnecting';
@@ -66,6 +67,7 @@ export function Header({ connectionStatus, sessionState, isStreaming }: HeaderPr
                             <div className="settings-option-name">Shadow</div>
                             <div className="settings-option-badge">Coming soon</div>
                         </div>
+                        <EnrichmentToggle />
                     </div>
                 )}
             </div>

@@ -27,9 +27,9 @@
     }
   },
   "stateSuffixes": {
-    "stretch": "[PRODUCT DECISION PENDING: stretch suffix]",
-    "coasting": "[PRODUCT DECISION PENDING: coasting suffix]",
-    "overload": "[PRODUCT DECISION PENDING: overload suffix]",
+    "stretch": "Flag any assumption that, if wrong, would materially change your response.",
+    "coasting": "Lead with the single most important output. Be specific, not comprehensive.",
+    "overload": "Give one clear answer. No options, no alternatives, no caveats unless a caveat is the answer.",
     "unknown": ""
   }
 }

@@ -26,7 +26,9 @@ export class ContentScriptEnricher implements PromptEnricher {
     private readonly engine: EnrichmentEngineContract,
     private readonly timeoutMs: number,
     initialIdentity?: OnboardingCompletedPayload,
-    initialGaps?: GapType[]
+    initialGaps?: GapType[],
+    /** The user's setting. Off unless the caller says otherwise (ADR-026). */
+    private readonly isEnrichmentOn: () => boolean = () => false
   ) {
     if (initialIdentity) {
       this.identityModel = {
@@ -67,6 +69,10 @@ export class ContentScriptEnricher implements PromptEnricher {
     this.eventBus.subscribe(SessionEvents.ENDED, () => {
       this.activeGaps.clear();
     });
+  }
+
+  public isEnabled(): boolean {
+    return this.isEnrichmentOn();
   }
 
   public async enrich(rawText: string, sessionId: string): Promise<string> {

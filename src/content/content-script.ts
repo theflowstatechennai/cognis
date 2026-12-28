@@ -6,6 +6,8 @@ import { GapDetectionEngine } from '../engines/gap/GapDetectionEngine';
 import { StateEngine } from '../engines/state/StateEngine';
 import { ThinkThroughEngine } from '../engines/thinkthrough/ThinkThroughEngine';
 import { ContentScriptEnricher } from './ContentScriptEnricher';
+import { EnrichmentPreference } from './EnrichmentPreference';
+import { ChromeLocalKeyValueStore } from '../shared/KeyValueStore';
 import { EnrichmentEngine } from '../engines/enrichment/EnrichmentEngine';
 import { registerComposerInsertHandler } from './ComposerInsertHandler';
 import { ComposerWriter } from '../platforms/composer/ComposerWriter';
@@ -109,13 +111,18 @@ async function bootstrapContentScript(): Promise<void> {
     }
   }
 
+  // Prompt enrichment is opt-in (ADR-026): off unless the user switched it on in the panel.
+  const enrichmentPreference = new EnrichmentPreference(new ChromeLocalKeyValueStore());
+  await enrichmentPreference.start();
+
   const pureEngine = new EnrichmentEngine();
   const enrichmentEngine = new ContentScriptEnricher(
     eventBus,
     pureEngine,
     1500,
     identityProfile,
-    initialActiveGaps
+    initialActiveGaps,
+    () => enrichmentPreference.isEnabled()
   );
   enrichmentEngine.start();
 

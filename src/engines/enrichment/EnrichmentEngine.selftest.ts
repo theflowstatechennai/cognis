@@ -63,7 +63,11 @@ export async function runEnrichmentEngineTests(): Promise<{ passed: number; fail
 
   // Test 4: state.changed (stretch) -> Appends stretch suffix
   result = engine.enrich(createInput([], 'stretch'));
-  c.ok(result.enrichedPrompt.includes('[PRODUCT DECISION PENDING: stretch suffix]'), 'state.changed (stretch) appends stretch suffix');
+  c.ok(result.enrichedPrompt.includes('Flag any assumption that, if wrong'), 'state.changed (stretch) appends stretch suffix');
+  for (const state of ['stretch', 'coasting', 'overload', 'unknown']) {
+    const { enrichedPrompt } = engine.enrich(createInput(['mechanism'], state));
+    c.ok(!/PENDING|TODO|PLACEHOLDER/i.test(enrichedPrompt), `no placeholder marker reaches the prompt (${state})`);
+  }
 
   // Test 5: Identity profile injection
   const inputWithIdentity = createInput([]);
@@ -87,5 +91,7 @@ export async function runEnrichmentEngineTests(): Promise<{ passed: number; fail
 }
 
 if (typeof require !== 'undefined' && require.main === module) {
-  runEnrichmentEngineTests().catch(console.error);
+  runEnrichmentEngineTests()
+    .then(({ failed }) => process.exit(failed > 0 ? 1 : 0))
+    .catch((err) => { console.error(err); process.exit(1); });
 }

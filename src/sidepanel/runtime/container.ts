@@ -22,6 +22,7 @@ import type { ThinkThroughService } from './ThinkThroughService';
 import type { ThinkThroughGateway } from './ThinkThroughGateway';
 import type { ComposerGateway } from './ComposerGateway';
 import type { ThinkThroughSettings } from './ThinkThroughSettings';
+import type { EnrichmentSettings } from './EnrichmentSettings';
 
 // ---------------------------------------------------------------------------
 // SessionService — UI-facing façade
@@ -140,6 +141,9 @@ export interface SidepanelContainer {
   readonly thinkThroughGateway: ThinkThroughGateway;
   readonly composerGateway: ComposerGateway;
   readonly thinkThroughSettings: ThinkThroughSettings;
+
+  /** The user's prompt-enrichment switch (ADR-026). */
+  readonly enrichmentSettings: EnrichmentSettings;
 
   /**
    * Snapshot captured at bootstrap and updated via hooks.
