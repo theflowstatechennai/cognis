@@ -11,7 +11,9 @@ Automated checks (`npx tsc --noEmit`, `npm test`, `npm run selftest`) pass again
 4. **ChatGPT.** On `chatgpt.com`, type a multi-sentence prompt and pause for more than 1.2 s.
    - A low-opacity ghost-text stem appears inline.
    - Typing on or pressing Space dismisses it without deleting user text.
-   - Press Enter, then check the Network tab to confirm the sent prompt carries the 5-layer prefix. Also check what the visible thread shows (see open item below).
+   - Press Enter. With prompt enrichment off (the default), the message sends normally and contains only what you typed.
+   - Turn on **Prompt enrichment** in the panel's settings menu and send again, without reloading. The sent prompt carries the 5-layer prefix. Also check what the visible thread shows (see open item below).
+   - While a reply is streaming, type and press Enter. The site behaves as it does without Cognis, and your text is not changed.
    - While the response streams, open the side panel. The `ResponseMetricsHUD` should show live structure, reasoning and completeness scores.
 5. **Claude.** On `claude.ai`, repeat the pause test in the ProseMirror editor. Check caret and ghost-text alignment, and that submitting causes no DOM corruption.
 6. **Persistence.** Close the side panel, reload the tab, and reopen the panel. Session metrics and history hydrate from IndexedDB.
@@ -26,7 +28,7 @@ Automated checks (`npx tsc --noEmit`, `npm test`, `npm run selftest`) pass again
 | Beta release approval | blocked on the manual run |
 
 ## Known gaps to watch during the run
-- `SubmitInterceptor.ts:136` writes the raw prompt to the page console on every send. Check whether it has been removed.
+- After updating from an older build, check `cognis_v1` is at version 6 and no `prompt.typed` event has a `currentTextHash` (ADR-026).
 - Retention is blocked (`summarizeBeforeDeletion()` returns false), so no events are ever pruned. Do not report 90-day pruning as working.
 - Open item: the enriched prompt may remain visible in the input box and thread. Brief and ADR-017 promise the user keeps seeing their original prompt.
 
