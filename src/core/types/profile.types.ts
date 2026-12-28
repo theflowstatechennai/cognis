@@ -47,8 +47,10 @@ export interface UserProfileRecord {
   /**
    * The user's onboarding configuration.
    * Typed exactly as the OnboardingCompletedPayload.
+   * Absent until the user completes onboarding: a profile can exist before that, because
+   * ending any session records gap history. Its presence means "has onboarded".
    */
-  readonly onboarding: OnboardingCompletedPayload;
+  readonly onboarding?: OnboardingCompletedPayload;
 
   /**
    * Recent meaningful sessions, ordered by endedAt ascending, then sessionId.

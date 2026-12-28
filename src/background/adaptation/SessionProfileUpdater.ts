@@ -57,11 +57,11 @@ export class SessionProfileUpdater {
 
     // 3. Atomically Update Profile
     await this.profileRepo.update('default-user', (model: UserProfileRecord | undefined): UserProfileRecord => {
-      // Handle Missing Profile Defaults (Migration Contract)
+      // Handle Missing Profile Defaults (Migration Contract).
+      // `onboarding` is left out on purpose: its presence means the user has onboarded.
       const current = model ?? {
         profileId: 'default-user',
         lastModified: Date.now(),
-        onboarding: { answer1: '', answer2: '', answer3: '' },
         recentCountedSessions: [],
         foldedSessions: [],
         gapHistory: {} as Record<GapType, GapLongitudinalState>

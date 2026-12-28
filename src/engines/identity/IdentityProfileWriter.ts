@@ -40,7 +40,9 @@ export class IdentityProfileWriter {
             }
 
             // Prevent stale writes: if a newer event already updated this profile, ignore this older one.
-            if (event.timestamp < currentModel.lastModified) {
+            // Only onboarding can supersede onboarding: ending a session also bumps lastModified,
+            // and must not cause the user's first answers to be dropped.
+            if (currentModel.onboarding && event.timestamp < currentModel.lastModified) {
               return currentModel;
             }
           }

@@ -98,6 +98,7 @@ async function runSessionProfileUpdaterTests() {
   let profile = await profileRepo.get('default-user');
   c.eq(profile?.recentCountedSessions.length, 0, 'Empty session should not enter Top-7');
   c.ok(profile?.foldedSessions.includes('s1') ?? false, 'Empty session should be marked folded');
+  c.ok(!('onboarding' in profile), 'Ending a session must not mark the user as onboarded');
 
   // Test 2: Meaningful session with detection (Initialization)
   await setupSession('s2', true, ['audience']);
